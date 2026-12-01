@@ -21,6 +21,19 @@ services:
     volumes:
       - ./migrations:/migrations
 
+  lab-track-minio:
+    image: minio/minio:latest
+    container_name: lab-track-minio
+    command: ["server", "${MINIO_DATA_DIR}", "--address", ":9000", "--console-address", ":9001"]
+    env_file:
+      - .env
+    ports:
+      - "${MINIO_API_PORT}:9000"
+      - "${MINIO_CONSOLE_PORT}:9001"
+    volumes:
+      - minio_data:${MINIO_DATA_DIR}
+    restart: unless-stopped
+
   lab-track-backend:
     build:
       context: ./src/backend
@@ -31,10 +44,13 @@ services:
       - ./.env
     environment:
       - POSTGRES_HOST=lab-track-postgres
+      - MINIO_ENDPOINT=lab-track-minio:9000
+      - MINIO_PUBLIC_ENDPOINT=${MINIO_PUBLIC_ENDPOINT:-${MINIO_ENDPOINT}}
     ports:
       - "9080:8080"
     depends_on:
       - lab-track-postgres
+      - lab-track-minio
     restart: always
 
   lab-track-frontend:
@@ -45,3 +61,6 @@ services:
     ports:
       - "5173:4173"
     restart: always
+
+volumes:
+  minio_data:
