@@ -13,7 +13,7 @@ type EquipmentRequest struct {
 }
 
 type EquipmentPatchRequest struct {
-	Name         *string               `json:"name" form:"name"  validate:"omitempty,required,max=255"`
+	Name         *string               `json:"name" form:"name"  validate:"omitempty,max=255"`
 	SerialNumber *string               `json:"serial_number" form:"serial_number" validate:"omitempty,max=100"`
 	State        *string               `json:"state" form:"state" validate:"omitempty,oneof=idle in_use maintenance_required in_repair written_off"`
 	Description  *string               `json:"description" form:"description"`

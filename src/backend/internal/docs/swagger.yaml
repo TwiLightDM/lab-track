@@ -9,8 +9,6 @@ definitions:
       id:
         type: integer
       image_url:
-        description: Подписанная ссылка MinIO на фото, действительная в течение одного
-          часа.
         type: string
       inventory_number:
         type: string
@@ -312,7 +310,6 @@ paths:
       - in: formData
         maxLength: 255
         name: name
-        required: true
         type: string
       - in: formData
         maxLength: 100

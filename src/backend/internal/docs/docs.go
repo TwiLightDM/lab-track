@@ -322,8 +322,7 @@ const docTemplate = `{
                         "maxLength": 255,
                         "type": "string",
                         "name": "name",
-                        "in": "formData",
-                        "required": true
+                        "in": "formData"
                     },
                     {
                         "maxLength": 100,
@@ -808,7 +807,6 @@ const docTemplate = `{
                     "type": "integer"
                 },
                 "image_url": {
-                    "description": "Подписанная ссылка MinIO на фото, действительная в течение одного часа.",
                     "type": "string"
                 },
                 "inventory_number": {
