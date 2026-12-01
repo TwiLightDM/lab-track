@@ -31,7 +31,7 @@ services:
       - "${MINIO_API_PORT}:9000"
       - "${MINIO_CONSOLE_PORT}:9001"
     volumes:
-      - minio_data:${MINIO_DATA_DIR}
+      - ./out/minio_data:${MINIO_DATA_DIR}
     restart: unless-stopped
 
   lab-track-backend:
@@ -61,6 +61,3 @@ services:
     ports:
       - "5173:4173"
     restart: always
-
-volumes:
-  minio_data:
