@@ -24,3 +24,6 @@ migrate-action:
 
 swagger:
 	cd src/backend && swag init -g cmd/main.go -o ./internal/docs
+
+lint:
+	cd src/backend && golangci-lint run
