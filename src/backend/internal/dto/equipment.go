@@ -31,6 +31,5 @@ type EquipmentResponse struct {
 	Description     string `json:"description"`
 	CategoryId      int    `json:"category_id"`
 	LocationId      int    `json:"location_id"`
-	// Подписанная ссылка MinIO на фото, действительная в течение одного часа.
-	ImageURL string `json:"image_url,omitempty"`
+	ImageURL        string `json:"image_url,omitempty"`
 }
