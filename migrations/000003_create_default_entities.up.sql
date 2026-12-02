@@ -28,7 +28,7 @@ VALUES ('ул. Ленина, д. 10', 101, TRUE, NOW(), NOW()),
        ('пр. Мира, д. 25', 201, TRUE, NOW(), NOW()),
        ('пр. Мира, д. 25', 202, TRUE, NOW(), NOW());
 
-INSERT INTO equipment_categories (name, descriptions, created_at, updated_at)
+INSERT INTO equipment_categories (name, description, created_at, updated_at)
 VALUES ('Микроскопы', 'Оптические и электронные микроскопы для лабораторных исследований',
         NOW(), NOW()),
        ('Центрифуги', 'Лабораторные центрифуги для разделения жидких сред',
