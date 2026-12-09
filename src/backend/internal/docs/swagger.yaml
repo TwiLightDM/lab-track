@@ -1,10 +1,74 @@
+basePath: /api/v1
 definitions:
+  dto.EquipmentCategoryRequest:
+    properties:
+      description:
+        type: string
+      name:
+        maxLength: 100
+        type: string
+    required:
+    - name
+    type: object
+  dto.EquipmentCategoryResponse:
+    properties:
+      description:
+        type: string
+      id:
+        type: integer
+      name:
+        type: string
+    type: object
+  dto.EquipmentResponse:
+    properties:
+      category_id:
+        type: integer
+      description:
+        type: string
+      id:
+        type: integer
+      image_url:
+        type: string
+      inventory_number:
+        type: string
+      location_id:
+        type: integer
+      name:
+        type: string
+      serial_number:
+        type: string
+      state:
+        type: string
+    type: object
   dto.ErrorResponse:
     properties:
       code:
         type: string
       message:
         type: string
+    type: object
+  dto.LocationRequest:
+    properties:
+      address:
+        maxLength: 255
+        type: string
+      room:
+        minimum: 1
+        type: integer
+    required:
+    - address
+    - room
+    type: object
+  dto.LocationResponse:
+    properties:
+      address:
+        type: string
+      id:
+        type: integer
+      is_active:
+        type: boolean
+      room:
+        type: integer
     type: object
   dto.LoginRequest:
     properties:
@@ -16,6 +80,27 @@ definitions:
     required:
     - email
     - password
+    type: object
+  dto.PatchEquipmentCategoryRequest:
+    properties:
+      description:
+        type: string
+      name:
+        maxLength: 100
+        minLength: 1
+        type: string
+    type: object
+  dto.PatchLocationRequest:
+    properties:
+      address:
+        maxLength: 255
+        minLength: 1
+        type: string
+      is_active:
+        type: boolean
+      room:
+        minimum: 1
+        type: integer
     type: object
   dto.PatchUserRequest:
     properties:
@@ -86,13 +171,639 @@ definitions:
       tokens:
         $ref: '#/definitions/dto.TokenResponse'
     type: object
-host: localhost:8080/api/v1
 info:
   contact: {}
   description: API для управления лабораторным оборудованием
   title: lab track api
   version: "1.0"
 paths:
+  /equipment-categories:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/dto.EquipmentCategoryResponse'
+            type: array
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Список категорий оборудования
+      tags:
+      - equipment-categories
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Данные категории оборудования
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dto.EquipmentCategoryRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/dto.EquipmentCategoryResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Создать категорию оборудования
+      tags:
+      - equipment-categories
+  /equipment-categories/{id}:
+    delete:
+      parameters:
+      - description: ID категории оборудования
+        in: path
+        name: id
+        required: true
+        type: integer
+      responses:
+        "204":
+          description: Запись удалена
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Удалить категорию оборудования
+      tags:
+      - equipment-categories
+    get:
+      parameters:
+      - description: ID категории оборудования
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.EquipmentCategoryResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Получить категорию оборудования
+      tags:
+      - equipment-categories
+    patch:
+      consumes:
+      - application/json
+      parameters:
+      - description: ID категории оборудования
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Поля для обновления
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dto.PatchEquipmentCategoryRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.EquipmentCategoryResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Обновить категорию оборудования
+      tags:
+      - equipment-categories
+  /equipments:
+    get:
+      parameters:
+      - description: Часть названия без учёта регистра
+        in: query
+        name: name
+        type: string
+      - description: Часть инвентарного номера без учёта регистра
+        in: query
+        name: inventory_number
+        type: string
+      - description: Состояние оборудования (точное совпадение)
+        in: query
+        name: state
+        type: string
+      - description: ID помещения
+        in: query
+        name: location_id
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/dto.EquipmentResponse'
+            type: array
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Список оборудования
+      tags:
+      - equipments
+    post:
+      consumes:
+      - multipart/form-data
+      description: Создаёт оборудование и присваивает ему инвентарный номер. Запрос
+        без файла также можно отправить как JSON.
+      parameters:
+      - in: formData
+        minimum: 1
+        name: category_id
+        required: true
+        type: integer
+      - in: formData
+        name: description
+        required: true
+        type: string
+      - in: formData
+        minimum: 1
+        name: location_id
+        required: true
+        type: integer
+      - in: formData
+        maxLength: 255
+        name: name
+        required: true
+        type: string
+      - in: formData
+        maxLength: 100
+        name: serial_number
+        required: true
+        type: string
+      - enum:
+        - idle
+        - in_use
+        - maintenance_required
+        - in_repair
+        - written_off
+        in: formData
+        name: state
+        required: true
+        type: string
+      - description: Фото до 5 МиБ
+        in: formData
+        name: image
+        type: file
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/dto.EquipmentResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "503":
+          description: Service Unavailable
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Создать оборудование
+      tags:
+      - equipments
+  /equipments/{id}:
+    delete:
+      parameters:
+      - description: ID оборудования
+        in: path
+        name: id
+        required: true
+        type: integer
+      responses:
+        "204":
+          description: Оборудование удалено
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Удалить оборудование
+      tags:
+      - equipments
+    get:
+      parameters:
+      - description: ID оборудования
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.EquipmentResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Получить оборудование
+      tags:
+      - equipments
+    patch:
+      consumes:
+      - multipart/form-data
+      description: Обновляет только переданные поля. Запрос без файла также можно
+        отправить как JSON.
+      parameters:
+      - description: ID оборудования
+        in: path
+        name: id
+        required: true
+        type: integer
+      - in: formData
+        minimum: 1
+        name: category_id
+        type: integer
+      - in: formData
+        name: description
+        type: string
+      - in: formData
+        minimum: 1
+        name: location_id
+        type: integer
+      - in: formData
+        maxLength: 255
+        name: name
+        type: string
+      - in: formData
+        maxLength: 100
+        name: serial_number
+        type: string
+      - enum:
+        - idle
+        - in_use
+        - maintenance_required
+        - in_repair
+        - written_off
+        in: formData
+        name: state
+        type: string
+      - description: Новое фото до 5 МиБ
+        in: formData
+        name: image
+        type: file
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.EquipmentResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "503":
+          description: Service Unavailable
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Обновить оборудование
+      tags:
+      - equipments
+  /locations:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/dto.LocationResponse'
+            type: array
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Список кабинетов
+      tags:
+      - locations
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Данные кабинета
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dto.LocationRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/dto.LocationResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Создать кабинет
+      tags:
+      - locations
+  /locations/{id}:
+    delete:
+      parameters:
+      - description: ID кабинета
+        in: path
+        name: id
+        required: true
+        type: integer
+      responses:
+        "204":
+          description: Запись удалена
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Удалить кабинет
+      tags:
+      - locations
+    get:
+      parameters:
+      - description: ID кабинета
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.LocationResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Получить кабинет
+      tags:
+      - locations
+    patch:
+      consumes:
+      - application/json
+      parameters:
+      - description: ID кабинета
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Поля для обновления
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dto.PatchLocationRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.LocationResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Обновить кабинет
+      tags:
+      - locations
   /public/login:
     post:
       consumes:

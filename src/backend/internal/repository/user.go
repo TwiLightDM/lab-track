@@ -2,7 +2,6 @@ package repository
 
 import (
 	"context"
-	"errors"
 
 	"github.com/TwiLightDM/lab-track/internal/entity"
 	errs "github.com/TwiLightDM/lab-track/internal/errors"
@@ -25,12 +24,7 @@ func (r *UserRepository) CreateUser(ctx context.Context, user *entity.User) erro
 		Create(user)
 
 	if res.Error != nil {
-		switch {
-		case errors.Is(res.Error, gorm.ErrDuplicatedKey):
-			return errs.ErrDuplicatedKey
-		default:
-			return res.Error
-		}
+		return checkGORMError(res.Error)
 	}
 
 	return nil
@@ -44,7 +38,7 @@ func (r *UserRepository) GetAllUsers(ctx context.Context) ([]entity.User, error)
 		WithContext(ctx).
 		Find(&users).
 		Error; err != nil {
-		return nil, err
+		return nil, checkGORMError(err)
 	}
 
 	return users, nil
@@ -59,11 +53,8 @@ func (r *UserRepository) GetUserById(ctx context.Context, id int) (*entity.User,
 		Where("id = ?", id).
 		First(&user).
 		Error; err != nil {
-		if errors.Is(err, gorm.ErrRecordNotFound) {
-			return nil, errs.ErrEntityNotFound
-		}
 
-		return nil, err
+		return nil, checkGORMError(err)
 	}
 
 	return &user, nil
@@ -81,7 +72,7 @@ func (r *UserRepository) PatchUser(ctx context.Context, id int, updates map[stri
 		Updates(updates)
 
 	if res.Error != nil {
-		return nil, res.Error
+		return nil, checkGORMError(res.Error)
 	}
 
 	if res.RowsAffected == 0 {
@@ -98,7 +89,7 @@ func (r *UserRepository) DeleteUser(ctx context.Context, id int) error {
 		Delete(&entity.User{}, "id = ?", id)
 
 	if res.Error != nil {
-		return res.Error
+		return checkGORMError(res.Error)
 	}
 
 	if res.RowsAffected == 0 {
@@ -117,11 +108,8 @@ func (r *UserRepository) GetUserByEmail(ctx context.Context, email string) (*ent
 		Where("email = ?", email).
 		First(&user).
 		Error; err != nil {
-		if errors.Is(err, gorm.ErrRecordNotFound) {
-			return nil, errs.ErrEntityNotFound
-		}
 
-		return nil, err
+		return nil, checkGORMError(err)
 	}
 
 	return &user, nil

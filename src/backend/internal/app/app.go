@@ -53,10 +53,37 @@ func Run(cfg *config.Config) {
 	userRepository := repository.NewUserRepository(db)
 	userService := service.NewUserService(userRepository, jwtService)
 	userHandler := httpapi.NewUserHandler(userService, validatorService)
+	equipmentRepository := repository.NewEquipmentRepository(db)
+	var equipmentStorage service.EquipmentPhotoStorage
+	if cfg.MinIO.Endpoint != "" {
+		ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+		storage, err := databases.InitMinIO(
+			ctx,
+			cfg.MinIO.Endpoint,
+			cfg.MinIO.PublicEndpoint,
+			cfg.MinIO.AccessKey,
+			cfg.MinIO.SecretKey,
+			cfg.MinIO.Bucket,
+			cfg.MinIO.Secure,
+		)
+		cancel()
+		if err != nil {
+			log.Fatal(err)
+		}
+		equipmentStorage = storage
+	}
+	equipmentService := service.NewEquipmentService(equipmentRepository, equipmentStorage)
+	equipmentHandler := httpapi.NewEquipmentHandler(equipmentService, validatorService)
+	locationRepository := repository.NewLocationRepository(db)
+	locationService := service.NewLocationService(locationRepository)
+	locationHandler := httpapi.NewLocationHandler(locationService, validatorService)
+	categoryRepository := repository.NewEquipmentCategoryRepository(db)
+	categoryService := service.NewEquipmentCategoryService(categoryRepository)
+	categoryHandler := httpapi.NewEquipmentCategoryHandler(categoryService, validatorService)
 
 	mw := middlewares.NewMWManager(jwtService, validatorService)
 
-	registerRoutes(e, mw, userHandler)
+	registerRoutes(e, mw, userHandler, equipmentHandler, locationHandler, categoryHandler)
 
 	go func() {
 		for attempt := 1; attempt <= 5; attempt++ {
@@ -98,11 +125,17 @@ func registerRoutes(
 	e *echo.Echo,
 	mw *middlewares.MWManager,
 	userHandler *httpapi.UserHandler,
+	equipmentHandler *httpapi.EquipmentHandler,
+	locationHandler *httpapi.LocationHandler,
+	categoryHandler *httpapi.EquipmentCategoryHandler,
 ) {
 	v1 := e.Group("api/v1")
 
 	public := v1.Group("/public")
 	users := v1.Group("/users", mw.BearerAuth())
+	equipment := v1.Group("/equipments", mw.BearerAuth())
+	locations := v1.Group("/locations", mw.BearerAuth())
+	categories := v1.Group("/equipment-categories", mw.BearerAuth())
 
 	e.GET("/swagger/*", echoSwagger.WrapHandler)
 
@@ -115,4 +148,22 @@ func registerRoutes(
 	users.GET("/:id", userHandler.GetUserById)
 	users.PATCH("/:id", userHandler.PatchUser)
 	users.DELETE("/:id", userHandler.DeleteUser)
+
+	equipment.POST("", equipmentHandler.CreateEquipment)
+	equipment.GET("", equipmentHandler.GetAllEquipment)
+	equipment.GET("/:id", equipmentHandler.GetEquipmentById)
+	equipment.PATCH("/:id", equipmentHandler.PatchEquipment)
+	equipment.DELETE("/:id", equipmentHandler.DeleteEquipment)
+
+	locations.POST("", locationHandler.CreateLocation)
+	locations.GET("", locationHandler.GetAllLocations)
+	locations.GET("/:id", locationHandler.GetLocationById)
+	locations.PATCH("/:id", locationHandler.PatchLocation)
+	locations.DELETE("/:id", locationHandler.DeleteLocation)
+
+	categories.POST("", categoryHandler.CreateEquipmentCategory)
+	categories.GET("", categoryHandler.GetAllEquipmentCategories)
+	categories.GET("/:id", categoryHandler.GetEquipmentCategoryById)
+	categories.PATCH("/:id", categoryHandler.PatchEquipmentCategory)
+	categories.DELETE("/:id", categoryHandler.DeleteEquipmentCategory)
 }
