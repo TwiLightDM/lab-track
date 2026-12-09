@@ -93,7 +93,10 @@ func TestEquipmentRepository_GetAllEquipment(t *testing.T) {
 		{name: "partial inventory number", count: 2, expected: 1, filter: entity.EquipmentFilter{InventoryNumber: "nv-2"}},
 		{name: "literal wildcard", count: 2, filter: entity.EquipmentFilter{Name: "%"}},
 		{name: "location", count: 2, expected: 1, filter: entity.EquipmentFilter{LocationId: 2}},
-		{name: "all filters match", count: 2, expected: 1, filter: entity.EquipmentFilter{Name: "micro", InventoryNumber: "inv-2", LocationId: 2}},
+		{name: "exact state", count: 2, expected: 2, filter: entity.EquipmentFilter{State: "idle"}},
+		{name: "partial state does not match", count: 2, filter: entity.EquipmentFilter{State: "idl"}},
+		{name: "all filters match", count: 2, expected: 1, filter: entity.EquipmentFilter{Name: "micro", InventoryNumber: "inv-2", LocationId: 2, State: "idle"}},
+		{name: "state must match other filters", count: 2, filter: entity.EquipmentFilter{LocationId: 2, State: "in_use"}},
 		{name: "filters must match the same item", count: 2, filter: entity.EquipmentFilter{InventoryNumber: "inv-2", LocationId: 1}},
 		{name: "matching deleted equipment excluded", count: 2, removed: 1, filter: entity.EquipmentFilter{LocationId: 1}},
 	}
