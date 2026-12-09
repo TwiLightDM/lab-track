@@ -2,6 +2,9 @@ name: Backend
 
 on:
   pull_request:
+    paths:
+      - "src/backend/**"
+      - ".github/workflows/backend.yml"
   workflow_dispatch:
 
 concurrency:
@@ -65,9 +68,33 @@ jobs:
         working-directory: src/backend
         run: go mod download
 
-      - name: Run tests
+      - name: Run tests with business logic coverage
         working-directory: src/backend
-        run: go test -v ./...
+        run: go test -v -coverpkg=./internal/service/... -coverprofile=coverage.out ./...
+
+      - name: Require 70% business logic coverage
+        working-directory: src/backend
+        run: |
+          go tool cover -func=coverage.out
+          # A block can appear in profiles from multiple test packages.
+          awk -v minimum=70 '
+            NR > 1 {
+              statements[$1] = $2
+              if ($3 > 0) covered[$1] = 1
+            }
+            END {
+              for (block in statements) {
+                total += statements[block]
+                if (covered[block]) tested += statements[block]
+              }
+              if (!total) {
+                print "No business logic coverage data found."
+                exit 1
+              }
+              printf "Business logic coverage: %.2f%% (minimum %d%%)\n", 100 * tested / total, minimum
+              exit (100 * tested < minimum * total)
+            }
+          ' coverage.out
 
   docker:
     name: Docker Build
