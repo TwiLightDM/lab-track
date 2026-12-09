@@ -238,12 +238,12 @@ func TestEquipmentService_GetAllEquipment(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			repo, storage, svc := newEquipmentServiceMocks(t)
-			repo.EXPECT().GetAllEquipment(mock.Anything).Return(tt.items, tt.repoErr).Once()
+			repo.EXPECT().GetAllEquipment(mock.Anything, entity.EquipmentFilter{}).Return(tt.items, tt.repoErr).Once()
 			if len(tt.items) > 0 {
 				storage.EXPECT().PhotoURL(mock.Anything, "equipment/42").Return(equipmentPhotoLink, tt.signErr).Once()
 			}
 
-			items, err := svc.GetAllEquipment(context.Background())
+			items, err := svc.GetAllEquipment(context.Background(), entity.EquipmentFilter{})
 			requireServiceError(t, err, tt.wantErr, "")
 			if tt.wantErr != nil {
 				require.Nil(t, items)

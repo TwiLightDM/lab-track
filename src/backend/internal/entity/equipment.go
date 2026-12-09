@@ -25,6 +25,12 @@ func (Equipment) TableName() string {
 	return "equipments"
 }
 
+type EquipmentFilter struct {
+	Name            string
+	InventoryNumber string
+	LocationId      int
+}
+
 type EquipmentPhoto struct {
 	Data        []byte
 	ContentType string

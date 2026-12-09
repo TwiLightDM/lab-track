@@ -162,8 +162,8 @@ func (_c *MockEquipmentRepository_DeleteEquipment_Call) RunAndReturn(run func(ct
 }
 
 // GetAllEquipment provides a mock function for the type MockEquipmentRepository
-func (_mock *MockEquipmentRepository) GetAllEquipment(ctx context.Context) ([]entity.Equipment, error) {
-	ret := _mock.Called(ctx)
+func (_mock *MockEquipmentRepository) GetAllEquipment(ctx context.Context, filter entity.EquipmentFilter) ([]entity.Equipment, error) {
+	ret := _mock.Called(ctx, filter)
 
 	if len(ret) == 0 {
 		panic("no return value specified for GetAllEquipment")
@@ -171,18 +171,18 @@ func (_mock *MockEquipmentRepository) GetAllEquipment(ctx context.Context) ([]en
 
 	var r0 []entity.Equipment
 	var r1 error
-	if returnFunc, ok := ret.Get(0).(func(context.Context) ([]entity.Equipment, error)); ok {
-		return returnFunc(ctx)
+	if returnFunc, ok := ret.Get(0).(func(context.Context, entity.EquipmentFilter) ([]entity.Equipment, error)); ok {
+		return returnFunc(ctx, filter)
 	}
-	if returnFunc, ok := ret.Get(0).(func(context.Context) []entity.Equipment); ok {
-		r0 = returnFunc(ctx)
+	if returnFunc, ok := ret.Get(0).(func(context.Context, entity.EquipmentFilter) []entity.Equipment); ok {
+		r0 = returnFunc(ctx, filter)
 	} else {
 		if ret.Get(0) != nil {
 			r0 = ret.Get(0).([]entity.Equipment)
 		}
 	}
-	if returnFunc, ok := ret.Get(1).(func(context.Context) error); ok {
-		r1 = returnFunc(ctx)
+	if returnFunc, ok := ret.Get(1).(func(context.Context, entity.EquipmentFilter) error); ok {
+		r1 = returnFunc(ctx, filter)
 	} else {
 		r1 = ret.Error(1)
 	}
@@ -196,18 +196,24 @@ type MockEquipmentRepository_GetAllEquipment_Call struct {
 
 // GetAllEquipment is a helper method to define mock.On call
 //   - ctx context.Context
-func (_e *MockEquipmentRepository_Expecter) GetAllEquipment(ctx any) *MockEquipmentRepository_GetAllEquipment_Call {
-	return &MockEquipmentRepository_GetAllEquipment_Call{Call: _e.mock.On("GetAllEquipment", ctx)}
+//   - filter entity.EquipmentFilter
+func (_e *MockEquipmentRepository_Expecter) GetAllEquipment(ctx any, filter any) *MockEquipmentRepository_GetAllEquipment_Call {
+	return &MockEquipmentRepository_GetAllEquipment_Call{Call: _e.mock.On("GetAllEquipment", ctx, filter)}
 }
 
-func (_c *MockEquipmentRepository_GetAllEquipment_Call) Run(run func(ctx context.Context)) *MockEquipmentRepository_GetAllEquipment_Call {
+func (_c *MockEquipmentRepository_GetAllEquipment_Call) Run(run func(ctx context.Context, filter entity.EquipmentFilter)) *MockEquipmentRepository_GetAllEquipment_Call {
 	_c.Call.Run(func(args mock.Arguments) {
 		var arg0 context.Context
 		if args[0] != nil {
 			arg0 = args[0].(context.Context)
 		}
+		var arg1 entity.EquipmentFilter
+		if args[1] != nil {
+			arg1 = args[1].(entity.EquipmentFilter)
+		}
 		run(
 			arg0,
+			arg1,
 		)
 	})
 	return _c
@@ -218,7 +224,7 @@ func (_c *MockEquipmentRepository_GetAllEquipment_Call) Return(equipments []enti
 	return _c
 }
 
-func (_c *MockEquipmentRepository_GetAllEquipment_Call) RunAndReturn(run func(ctx context.Context) ([]entity.Equipment, error)) *MockEquipmentRepository_GetAllEquipment_Call {
+func (_c *MockEquipmentRepository_GetAllEquipment_Call) RunAndReturn(run func(ctx context.Context, filter entity.EquipmentFilter) ([]entity.Equipment, error)) *MockEquipmentRepository_GetAllEquipment_Call {
 	_c.Call.Return(run)
 	return _c
 }

@@ -28,7 +28,7 @@ type equipmentService interface {
 		categoryId, locationId int,
 		photo *entity.EquipmentPhoto,
 	) (*entity.Equipment, error)
-	GetAllEquipment(ctx context.Context) ([]entity.Equipment, error)
+	GetAllEquipment(ctx context.Context, filter entity.EquipmentFilter) ([]entity.Equipment, error)
 	GetEquipmentById(ctx context.Context, id int) (*entity.Equipment, error)
 	PatchEquipment(
 		ctx context.Context,
@@ -98,13 +98,29 @@ func (h *EquipmentHandler) CreateEquipment(c echo.Context) error {
 // @Summary      Список оборудования
 // @Tags         equipments
 // @Produce      json
+// @Param        name              query  string  false  "Часть названия без учёта регистра"
+// @Param        inventory_number  query  string  false  "Часть инвентарного номера без учёта регистра"
+// @Param        location_id       query  int     false  "ID помещения"
 // @Success      200  {array}   dto.EquipmentResponse
+// @Failure      400  {object}  dto.ErrorResponse
 // @Failure      401  {object}  dto.ErrorResponse
 // @Failure      500  {object}  dto.ErrorResponse
 // @Security     BearerAuth
 // @Router       /equipments [get]
 func (h *EquipmentHandler) GetAllEquipment(c echo.Context) error {
-	items, err := h.service.GetAllEquipment(c.Request().Context())
+	filter := entity.EquipmentFilter{
+		Name:            strings.TrimSpace(c.QueryParam("name")),
+		InventoryNumber: strings.TrimSpace(c.QueryParam("inventory_number")),
+	}
+	if c.QueryParams().Has("location_id") {
+		locationId, err := strconv.Atoi(c.QueryParam("location_id"))
+		if err != nil || locationId < 1 {
+			return h.validator.ValidateError(c, errs.ErrInvalidValue)
+		}
+		filter.LocationId = locationId
+	}
+
+	items, err := h.service.GetAllEquipment(c.Request().Context(), filter)
 	if err != nil {
 		return h.validator.ValidateError(c, err)
 	}

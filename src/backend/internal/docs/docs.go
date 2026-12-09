@@ -307,6 +307,26 @@ const docTemplate = `{
                     "equipments"
                 ],
                 "summary": "Список оборудования",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Часть названия без учёта регистра",
+                        "name": "name",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Часть инвентарного номера без учёта регистра",
+                        "name": "inventory_number",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "ID помещения",
+                        "name": "location_id",
+                        "in": "query"
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "OK",
@@ -315,6 +335,12 @@ const docTemplate = `{
                             "items": {
                                 "$ref": "#/definitions/dto.EquipmentResponse"
                             }
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
                         }
                     },
                     "401": {
@@ -1433,12 +1459,8 @@ const docTemplate = `{
                     "type": "string",
                     "maxLength": 255
                 },
-                "is_active": {
-                    "type": "boolean"
-                },
                 "room": {
                     "type": "integer",
-                    "maximum": 2147483647,
                     "minimum": 1
                 }
             }
@@ -1502,7 +1524,6 @@ const docTemplate = `{
                 },
                 "room": {
                     "type": "integer",
-                    "maximum": 2147483647,
                     "minimum": 1
                 }
             }
