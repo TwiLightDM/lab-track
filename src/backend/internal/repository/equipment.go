@@ -39,7 +39,10 @@ func (r *EquipmentRepository) CreateEquipment(ctx context.Context, equipment *en
 
 func (r *EquipmentRepository) GetAllEquipment(ctx context.Context, filter entity.EquipmentFilter) ([]entity.Equipment, error) {
 	var equipment []entity.Equipment
-	query := r.db.WithContext(ctx)
+	query := r.db.WithContext(ctx).Select(
+		"id", "name", "inventory_number", "serial_number", "state",
+		"description", "category_id", "location_id", "image_url",
+	)
 
 	escapePattern := strings.NewReplacer("!", "!!", "%", "!%", "_", "!_")
 	if filter.Name != "" {
