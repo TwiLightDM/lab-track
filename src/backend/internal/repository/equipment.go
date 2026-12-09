@@ -2,7 +2,6 @@ package repository
 
 import (
 	"context"
-	"errors"
 
 	"github.com/TwiLightDM/lab-track/internal/entity"
 	errs "github.com/TwiLightDM/lab-track/internal/errors"
@@ -20,15 +19,18 @@ func NewEquipmentRepository(db *gorm.DB) *EquipmentRepository {
 
 func (r *EquipmentRepository) ReserveEquipmentID(ctx context.Context) (int, error) {
 	var id int
-	err := r.db.WithContext(ctx).
+	if err := r.db.WithContext(ctx).
 		Raw("SELECT nextval(pg_get_serial_sequence('equipments', 'id'))").
-		Row().Scan(&id)
-	return id, err
+		Row().Scan(&id); err != nil {
+		return 0, checkGORMError(err)
+	}
+
+	return id, nil
 }
 
 func (r *EquipmentRepository) CreateEquipment(ctx context.Context, equipment *entity.Equipment) error {
 	if err := r.db.WithContext(ctx).Create(equipment).Error; err != nil {
-		return equipmentWriteError(err)
+		return checkGORMError(err)
 	}
 
 	return nil
@@ -42,7 +44,7 @@ func (r *EquipmentRepository) GetAllEquipment(ctx context.Context) ([]entity.Equ
 		WithContext(ctx).
 		Find(&equipment).
 		Error; err != nil {
-		return nil, err
+		return nil, checkGORMError(err)
 	}
 
 	return equipment, nil
@@ -57,11 +59,8 @@ func (r *EquipmentRepository) GetEquipmentById(ctx context.Context, id int) (*en
 		Where("id = ?", id).
 		First(&equipment).
 		Error; err != nil {
-		if errors.Is(err, gorm.ErrRecordNotFound) {
-			return nil, errs.ErrEntityNotFound
-		}
 
-		return nil, err
+		return nil, checkGORMError(err)
 	}
 
 	return &equipment, nil
@@ -79,8 +78,9 @@ func (r *EquipmentRepository) PatchEquipment(ctx context.Context, id int, update
 		Updates(updates)
 
 	if res.Error != nil {
-		return nil, equipmentWriteError(res.Error)
+		return nil, checkGORMError(res.Error)
 	}
+
 	if res.RowsAffected == 0 {
 		return nil, errs.ErrEntityNotFound
 	}
@@ -96,22 +96,12 @@ func (r *EquipmentRepository) DeleteEquipment(ctx context.Context, id int) error
 		Delete(&entity.Equipment{})
 
 	if res.Error != nil {
-		return equipmentWriteError(res.Error)
+		return checkGORMError(res.Error)
 	}
+
 	if res.RowsAffected == 0 {
 		return errs.ErrEntityNotFound
 	}
 
 	return nil
-}
-
-func equipmentWriteError(err error) error {
-	switch {
-	case errors.Is(err, gorm.ErrDuplicatedKey):
-		return errs.ErrDuplicatedKey
-	case errors.Is(err, gorm.ErrForeignKeyViolated):
-		return errs.ErrForeignKeyViolated
-	default:
-		return err
-	}
 }
