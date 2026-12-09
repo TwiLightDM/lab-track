@@ -32,7 +32,7 @@ services:
       - "${MINIO_CONSOLE_PORT}:9001"
     volumes:
       - ./out/minio_data:${MINIO_DATA_DIR}
-    restart: unless-stopped
+    restart: always
 
   lab-track-backend:
     build:
