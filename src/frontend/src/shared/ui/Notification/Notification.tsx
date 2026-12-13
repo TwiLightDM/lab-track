@@ -50,9 +50,7 @@ export const Notification = ({
 
       <span className="Notification__Message">
         {message ||
-          (isSuccess
-            ? "Успешно!"
-            : "Произошла ошибка. Попробуйте ещё раз.")}
+          (isSuccess ? "Успешно!" : "Произошла ошибка. Попробуйте ещё раз.")}
       </span>
     </div>
   );
