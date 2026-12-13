@@ -1,0 +1,399 @@
+@use "sass:color"
+
+.ProfilePage
+  width: 100%
+  min-width: 0
+  padding-bottom: 40px
+
+  *
+    box-sizing: border-box
+
+  &__Layout
+    display: grid
+    grid-template-columns: minmax(240px, 310px) minmax(0, 1fr)
+    align-items: start
+    gap: 32px
+
+  &__Sidebar,
+  &__Content
+    min-width: 0
+    border: 1px solid rgba(56, 14, 65, 0.08)
+    border-radius: 18px
+    background: $color-background
+    box-shadow: 0 10px 30px rgba(56, 14, 65, 0.12)
+
+  &__Sidebar
+    padding: 28px 24px
+
+  &__User
+    display: flex
+    flex-direction: column
+    align-items: center
+    text-align: center
+
+  &__Avatar
+    display: flex
+    align-items: center
+    justify-content: center
+    width: 76px
+    height: 76px
+    margin-bottom: 16px
+    border-radius: 50%
+    background: $color-secondary
+    color: $color-primary
+    font-size: 25px
+    font-weight: 500
+
+  &__UserName
+    margin: 0
+    color: $color-primary
+    font-size: 20px
+    font-weight: 500
+
+  &__UserRole
+    margin: 8px 0 12px
+    color: rgba(56, 14, 65, 0.65)
+    font-size: 14px
+
+  &__Status
+    display: inline-flex
+    align-items: center
+    justify-content: center
+    width: fit-content
+    padding: 5px 13px
+    border-radius: 20px
+    font-size: 12px
+    font-weight: 500
+
+    &--Active
+      background: $color-secondary
+      color: $color-primary
+
+    &--Inactive
+      background: #fce8e8
+      color: #b3261e
+
+  &__Navigation
+    display: flex
+    flex-direction: column
+    gap: 8px
+
+  &__NavButton
+    display: flex
+    align-items: center
+    gap: 14px
+    width: 100%
+    padding: 12px 14px
+    border: none
+    border-radius: 9px
+    background: transparent
+    color: $color-primary
+    font: inherit
+    font-size: 14px
+    font-weight: 500
+    text-align: left
+    cursor: pointer
+    transition: background-color 0.2s ease, color 0.2s ease
+
+    svg
+      flex-shrink: 0
+      width: 23px
+      height: 23px
+      stroke: currentColor
+      stroke-width: 1.7
+      stroke-linecap: round
+      stroke-linejoin: round
+
+    &:hover
+      background: $color-secondary
+
+    &--Active
+      background: $color-primary
+      color: $color-background
+
+      &:hover
+        background: $color-primary
+
+  &__Content
+    padding: 32px 40px
+
+  &__ContentHeader
+    display: flex
+    align-items: center
+    justify-content: space-between
+    gap: 16px
+
+  &__Title
+    margin: 0
+    color: $color-primary
+    font-size: 28px
+    font-weight: 500
+
+  &__Description
+    margin: 10px 0 32px
+    color: rgba(56, 14, 65, 0.65)
+    font-size: 14px
+    line-height: 1.5
+
+  &__EditButton
+    display: inline-flex
+    align-items: center
+    justify-content: center
+    gap: 7px
+    flex-shrink: 0
+    padding: 7px 16px
+    border: 1px solid rgba(56, 14, 65, 0.45)
+    border-radius: 20px
+    background: transparent
+    color: $color-primary
+    font: inherit
+    font-size: 13px
+    font-weight: 500
+    cursor: pointer
+    transition: background-color 0.2s ease, border-color 0.2s ease
+
+    svg
+      width: 15px
+      height: 15px
+      stroke: currentColor
+      stroke-width: 1.6
+      stroke-linecap: round
+      stroke-linejoin: round
+
+    &:hover
+      border-color: $color-primary
+      background: $color-secondary
+
+  &__PersonalForm
+    width: 100%
+
+  &__Details
+    display: grid
+    grid-template-columns: repeat(2, minmax(0, 1fr))
+    gap: 22px
+    width: 100%
+    max-width: 850px
+
+  &__Info
+    display: flex
+    flex-direction: column
+    gap: 8px
+    width: 100%
+    min-width: 0
+
+  &__InfoLabel
+    padding-left: 8px
+    color: $color-primary
+    font-size: 13px
+
+  &__InfoValue,
+  &__InfoInput
+    width: 100%
+    height: 44px
+    min-width: 0
+    padding: 0 15px
+    border: 1px solid rgba(56, 14, 65, 0.35)
+    border-radius: 9px
+    background: transparent
+    color: $color-primary
+    font: inherit
+    font-size: 14px
+    font-weight: 400
+    line-height: 1.4
+
+  &__InfoValue
+    display: flex
+    align-items: center
+    overflow-wrap: anywhere
+
+  &__InfoInput
+    display: block
+    outline: none
+    transition: border-color 0.2s ease, box-shadow 0.2s ease
+
+    &:focus
+      border-color: $color-primary
+      box-shadow: 0 0 0 3px rgba(56, 14, 65, 0.08)
+
+  &__AccountInfo
+    display: flex
+    align-items: center
+    justify-content: space-between
+    gap: 16px
+    max-width: 850px
+    margin-top: 32px
+    padding: 20px
+    border-top: 1px solid rgba(56, 14, 65, 0.15)
+    color: $color-primary
+    font-size: 14px
+
+  &__EditActions
+    display: flex
+    justify-content: flex-end
+    gap: 12px
+    margin-top: 28px
+
+  &__Cancel
+    min-width: 120px
+    padding: 12px 22px
+    border: 1px solid rgba(56, 14, 65, 0.2)
+    border-radius: 24px
+    background: $color-secondary
+    color: $color-primary
+    font: inherit
+    font-size: 13px
+    font-weight: 500
+    cursor: pointer
+    transition: background-color 0.2s ease, opacity 0.2s ease
+
+    &:hover:not(:disabled)
+      background: color.adjust($color-secondary, $lightness: -5%)
+
+    &:disabled
+      opacity: 0.6
+      cursor: not-allowed
+
+  &__Security
+    max-width: 560px
+
+  &__Subtitle
+    margin: 0 0 22px
+    color: $color-primary
+    font-size: 18px
+    font-weight: 500
+
+  &__Form
+    display: flex
+    flex-direction: column
+    gap: 20px
+
+  &__FormField
+    display: flex
+    flex-direction: column
+    gap: 8px
+    color: $color-primary
+    font-size: 13px
+    font-weight: 500
+
+    input
+      width: 100%
+      min-width: 0
+      padding: 13px 15px
+      border: 1px solid rgba(56, 14, 65, 0.35)
+      border-radius: 9px
+      outline: none
+      background: transparent
+      color: $color-primary
+      font: inherit
+      font-weight: 400
+      transition: border-color 0.2s ease, box-shadow 0.2s ease
+
+      &::placeholder
+        color: rgba(56, 14, 65, 0.4)
+
+      &:focus
+        border-color: $color-primary
+        box-shadow: 0 0 0 3px rgba(56, 14, 65, 0.08)
+
+  &__Hint
+    margin: -8px 0 0
+    color: rgba(56, 14, 65, 0.6)
+    font-size: 12px
+    line-height: 1.5
+
+  &__Error,
+  &__Success
+    margin: 0
+    font-size: 13px
+
+  &__Error
+    color: #c62828
+
+  &__Success
+    color: $color-primary
+
+  &__Submit
+    align-self: flex-start
+    min-width: 190px
+    padding: 12px 22px
+    border: none
+    border-radius: 24px
+    background: $color-primary
+    color: $color-background
+    font: inherit
+    font-size: 13px
+    font-weight: 500
+    cursor: pointer
+    transition: opacity 0.2s ease, background-color 0.2s ease
+
+    &:hover:not(:disabled)
+      opacity: 0.9
+
+    &:disabled
+      opacity: 0.6
+      cursor: not-allowed
+
+@media (max-width: 1024px)
+  .ProfilePage
+    &__Layout
+      grid-template-columns: minmax(220px, 260px) minmax(0, 1fr)
+      gap: 20px
+
+    &__Content
+      padding: 28px
+
+    &__Sidebar
+      padding: 24px 18px
+
+@media (max-width: 768px)
+  .ProfilePage
+    &__Layout
+      grid-template-columns: 1fr
+      gap: 20px
+
+    &__Sidebar
+      padding: 22px
+
+    &__Navigation
+      flex-direction: row
+      flex-wrap: wrap
+      margin-top: 22px
+
+    &__NavButton
+      flex: 1
+      width: auto
+      justify-content: center
+
+    &__Content
+      min-height: auto
+      padding: 26px 22px
+
+    &__Title
+      font-size: 24px
+
+@media (max-width: 520px)
+  .ProfilePage
+    &__ContentHeader
+      align-items: flex-start
+
+    &__Details
+      grid-template-columns: 1fr
+      gap: 16px
+
+    &__AccountInfo
+      align-items: flex-start
+      flex-direction: column
+
+    &__NavButton
+      justify-content: flex-start
+      flex-basis: 100%
+
+    &__EditActions
+      flex-direction: column-reverse
+
+    &__Cancel,
+    &__Submit
+      width: 100%
+
+    &__EditButton
+      padding: 7px 11px

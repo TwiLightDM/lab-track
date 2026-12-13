@@ -17,7 +17,7 @@ export const useAuth = (): AuthContextType => {
     isLoading: store.isLoading,
     isAuthenticated: store.isAuth,
     refetchUser: async () => {
-      await store.checkAuth();
+      await store.checkAuth(false);
     },
   };
 };
