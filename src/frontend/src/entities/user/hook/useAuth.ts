@@ -7,6 +7,7 @@ export type AuthContextType = {
   isLoading: boolean;
   isAuthenticated: boolean;
   refetchUser: () => Promise<void>;
+  logout: () => void;
 };
 
 export const useAuth = (): AuthContextType => {
@@ -19,5 +20,6 @@ export const useAuth = (): AuthContextType => {
     refetchUser: async () => {
       await store.checkAuth(false);
     },
+    logout: () => store.logout(),
   };
 };

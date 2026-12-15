@@ -24,7 +24,7 @@ type NotificationState = {
 };
 
 export const ProfilePage = observer(() => {
-  const { user, refetchUser } = useAuth();
+  const { user, refetchUser, logout } = useAuth();
 
   const [activeSection, setActiveSection] =
     useState<ProfileSection>("personal");
@@ -73,6 +73,10 @@ export const ProfilePage = observer(() => {
     },
     [],
   );
+
+  const handleLogout = () => {
+    logout();
+  };
 
   const handleCancelEditing = () => {
     if (!user) return;
@@ -200,6 +204,14 @@ export const ProfilePage = observer(() => {
               Безопасность
             </button>
           </nav>
+
+          <button
+            className="ProfilePage__LogoutButton"
+            type="button"
+            onClick={handleLogout}
+          >
+            Выйти
+          </button>
         </aside>
 
         <section className="ProfilePage__Content">
