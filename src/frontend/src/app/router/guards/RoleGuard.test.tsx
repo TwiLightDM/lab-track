@@ -95,7 +95,7 @@ describe("RoleGuard", () => {
       isLoading: false,
       isAuthenticated: true,
       refetchUser: vi.fn(),
-      logout: vi.fn(), 
+      logout: vi.fn(),
     });
 
     renderRoleGuard(["admin", "lab_manager"]);
