@@ -5,7 +5,7 @@ import { useNavigate } from "react-router-dom";
 import type { ILoginData } from "@/features/auth";
 import { paths } from "@/app/router/paths";
 
-import "./AuthForms.css";
+import "./AuthForms.sass";
 
 interface LoginFormProps {
   onSubmit: (data: ILoginData) => Promise<void>;

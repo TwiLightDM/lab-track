@@ -37,6 +37,7 @@ describe("ProtectedRoute", () => {
       isLoading: true,
       isAuthenticated: false,
       refetchUser: vi.fn(),
+      logout: vi.fn(),
     });
 
     renderProtectedRoute();
@@ -51,6 +52,7 @@ describe("ProtectedRoute", () => {
       isLoading: false,
       isAuthenticated: false,
       refetchUser: vi.fn(),
+      logout: vi.fn(),
     });
 
     renderProtectedRoute();
@@ -65,6 +67,7 @@ describe("ProtectedRoute", () => {
       isLoading: false,
       isAuthenticated: true,
       refetchUser: vi.fn(),
+      logout: vi.fn(),
     });
 
     renderProtectedRoute();
