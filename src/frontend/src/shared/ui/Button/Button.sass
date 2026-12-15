@@ -1,0 +1,44 @@
+.Button
+  display: inline-flex
+  align-items: center
+  justify-content: center
+  gap: 8px
+  padding: 10px 20px
+  border: none
+  border-radius: 8px
+  background-color: $color-primary
+  color: $color-background
+  font-family: inherit
+  font-size: 16px
+  font-weight: 500
+  line-height: 1.5
+  cursor: pointer
+  transition: background-color 0.2s ease, opacity 0.2s ease
+
+  &:hover
+    opacity: 0.9
+
+  &:active
+    opacity: 0.8
+
+  &:disabled
+    opacity: 0.5
+    cursor: not-allowed
+
+  &--secondary
+    background-color: $color-secondary
+    color: $color-primary
+
+    &:hover
+      opacity: 0.8
+
+  &--danger
+    background-color: #dc3545
+    color: #fff
+
+    &:hover
+      background-color: #c82333
+      opacity: 1
+
+  &--full-width
+    width: 100%

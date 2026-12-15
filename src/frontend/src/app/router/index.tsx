@@ -1,10 +1,13 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 
 import LoginPage from "@/screens/LoginPage";
-import ProfilePage from "@/screens/ProfilePage";
+import UsersPage from "@/screens/UsersPage";
 
+import { ProtectedLayout } from "@/app/layouts/ProtectedLayout";
 import ProtectedRoute from "./guards/ProtectedRoute";
+import RoleGuard from "./guards/RoleGuard";
 import { paths } from "./paths";
+import { ProfilePage } from "@/screens/ProfilePage";
 
 const AppRouter = () => {
   return (
@@ -13,13 +16,23 @@ const AppRouter = () => {
         <Route path={paths.login.route} element={<LoginPage />} />
 
         <Route
-          path={paths.profile.route}
           element={
             <ProtectedRoute>
-              <ProfilePage />
+              <ProtectedLayout />
             </ProtectedRoute>
           }
-        />
+        >
+          <Route path={paths.profile.route} element={<ProfilePage />} />
+
+          <Route
+            path={paths.users.route}
+            element={
+              <RoleGuard allowRoles={["admin"]}>
+                <UsersPage />
+              </RoleGuard>
+            }
+          />
+        </Route>
 
         <Route
           path="/"

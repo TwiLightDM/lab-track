@@ -2,6 +2,7 @@ package service
 
 import (
 	"context"
+	"errors"
 	"fmt"
 
 	"github.com/TwiLightDM/lab-track/internal/entity"
@@ -164,6 +165,9 @@ func (s *UserService) Login(ctx context.Context, email, password string) (*entit
 	}
 
 	err = bcrypt.CompareHashAndPassword([]byte(user.Password), []byte(password))
+	if errors.Is(err, bcrypt.ErrMismatchedHashAndPassword) {
+		return nil, "", "", errs.ErrInvalidCredentials
+	}
 	if err != nil {
 		return nil, "", "", err
 	}

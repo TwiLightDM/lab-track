@@ -1,0 +1,37 @@
+.Modal
+  position: relative
+  box-sizing: border-box
+  width: 100%
+  max-width: 480px
+  max-height: calc(100vh - 40px)
+  padding: 32px
+  overflow-y: auto
+  background: $color-background
+  border-radius: 20px
+  box-shadow: 0 12px 40px rgba(56, 14, 65, 0.18)
+
+  *
+    box-sizing: border-box
+
+  &__Overlay
+    position: fixed
+    inset: 0
+    z-index: 1000
+    display: flex
+    align-items: center
+    justify-content: center
+    padding: 20px
+    overflow-y: auto
+    background: rgba(56, 14, 65, 0.45)
+
+  &__Title
+    margin: 0 0 16px
+    color: $color-primary
+    font-size: 22px
+    font-weight: 600
+
+  &__Description
+    margin: 0
+    color: $color-primary
+    font-size: 15px
+    line-height: 1.5
