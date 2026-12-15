@@ -47,6 +47,7 @@ describe("RoleGuard", () => {
       isLoading: true,
       isAuthenticated: false,
       refetchUser: vi.fn(),
+      logout: vi.fn(),
     });
 
     renderRoleGuard(["admin"]);
@@ -63,6 +64,7 @@ describe("RoleGuard", () => {
       isLoading: false,
       isAuthenticated: false,
       refetchUser: vi.fn(),
+      logout: vi.fn(),
     });
 
     renderRoleGuard(["admin"]);
@@ -76,6 +78,7 @@ describe("RoleGuard", () => {
       isLoading: false,
       isAuthenticated: true,
       refetchUser: vi.fn(),
+      logout: vi.fn(),
     });
 
     renderRoleGuard(["admin"]);
@@ -92,6 +95,7 @@ describe("RoleGuard", () => {
       isLoading: false,
       isAuthenticated: true,
       refetchUser: vi.fn(),
+      logout: vi.fn(), 
     });
 
     renderRoleGuard(["admin", "lab_manager"]);
