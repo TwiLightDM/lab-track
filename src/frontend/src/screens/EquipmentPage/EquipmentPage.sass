@@ -1,0 +1,35 @@
+.EquipmentPage
+  width: 100%
+  min-width: 0
+  box-sizing: border-box
+
+  &__Title
+    margin: 0 0 24px
+    color: $color-primary
+    font-size: 26px
+    font-weight: 700
+
+  &__Breadcrumbs
+    display: flex
+    align-items: center
+    flex-wrap: wrap
+    gap: 12px
+    margin-bottom: 24px
+    font-size: 16px
+    font-weight: 500
+
+    a
+      color: rgba(56, 14, 65, 0.65)
+      text-decoration: none
+      transition: color 0.2s ease
+
+      &:hover
+        color: $color-primary
+        text-decoration: underline
+
+    span
+      font-size: 16px
+
+      &:last-child
+        color: $color-primary
+        font-weight: 700
