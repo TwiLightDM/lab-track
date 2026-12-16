@@ -1,0 +1,137 @@
+
+.EquipmentCard
+  display: flex
+  align-items: stretch
+  gap: 16px
+  width: 100%
+  height: 100%
+  min-width: 0
+  min-height: 200px
+  padding: 12px
+  box-sizing: border-box
+  border: 1px solid $color-primary
+  border-radius: 12px
+  background: $color-background
+  box-shadow: 0 3px 8px rgba(56, 14, 65, 0.06)
+  transition: box-shadow 0.2s ease, transform 0.2s ease
+
+  &:hover
+    transform: translateY(-3px)
+    box-shadow: 0 7px 16px rgba(56, 14, 65, 0.12)
+
+  &__Image
+    flex: 0 0 120px
+    min-height: 155px
+    display: flex
+    align-items: center
+    justify-content: center
+    overflow: hidden
+    border-radius: 8px
+    background: $color-secondary
+    color: $color-primary
+    font-size: 12px
+    font-weight: 500
+
+    img
+      width: 100%
+      height: 100%
+      object-fit: cover
+
+  &__Content
+    display: flex
+    flex: 1
+    flex-direction: column
+    justify-content: space-between
+    min-width: 0
+    padding: 2px 0
+
+  &__Name
+    margin: 0 0 8px
+    color: $color-primary
+    font-size: 17px
+    font-weight: 800
+    line-height: 1.35
+    overflow-wrap: anywhere
+
+  &__Description
+    display: -webkit-box
+    margin: 0 0 12px
+    overflow: hidden
+    color: rgba(56, 14, 65, 0.75)
+    font-size: 13px
+    font-weight: 500
+    line-height: 1.5
+    -webkit-box-orient: vertical
+    -webkit-line-clamp: 2
+
+  &__Details
+    display: flex
+    flex-direction: column
+    gap: 8px
+    margin-top: auto
+
+    p
+      display: flex
+      flex-direction: column
+      gap: 3px
+      margin: 0
+      color: $color-primary
+      font-size: 12px
+      font-weight: 600
+      overflow-wrap: anywhere
+
+    span
+      color: rgba(56, 14, 65, 0.6)
+      font-size: 11px
+      font-weight: 500
+
+  &__State
+    align-self: flex-start
+    margin-top: 12px
+    padding: 5px 11px
+    border-radius: 20px
+    background: $color-secondary
+    color: $color-primary
+    font-size: 11px
+    font-weight: 700
+
+    &--in_use
+      background: #e5f2e5
+      color: #34723a
+
+    &--maintenance_required,
+    &--in_repair
+      background: #fff0d5
+      color: #96620b
+
+    &--written_off
+      background: #f5e2e2
+      color: #9b3333
+
+.EquipmentCardLink
+  display: block
+  height: 100%
+  min-width: 0
+  color: inherit
+  text-decoration: none
+
+  &:focus-visible
+    outline: 2px solid $color-primary
+    outline-offset: 4px
+    border-radius: 12px
+
+@media (max-width: 480px)
+  .EquipmentCard
+    gap: 12px
+    min-height: 160px
+    padding: 10px
+
+    &__Image
+      flex-basis: 95px
+      min-height: 135px
+
+    &__Name
+      font-size: 15px
+
+    &__Description
+      font-size: 12px

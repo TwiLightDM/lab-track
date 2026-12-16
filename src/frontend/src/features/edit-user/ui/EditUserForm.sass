@@ -1,0 +1,117 @@
+@use "sass:color"
+.EditUserForm
+  width: 100%
+  min-width: 0
+
+  *
+    box-sizing: border-box
+
+  &__Fields
+    display: flex
+    flex-direction: column
+    gap: 16px
+
+  &__Field
+    display: flex
+    flex-direction: column
+    gap: 7px
+    color: $color-primary
+    font-size: 14px
+    font-weight: 500
+
+    input
+      width: 100%
+      min-width: 0
+      padding: 11px 13px
+      border: 1px solid rgba(56, 14, 65, 0.2)
+      border-radius: 9px
+      outline: none
+      background: $color-background
+      color: $color-primary
+      font: inherit
+      font-weight: 400
+      transition: border-color 0.2s ease, box-shadow 0.2s ease
+
+      &:focus
+        border-color: $color-primary
+        box-shadow: 0 0 0 3px rgba(56, 14, 65, 0.1)
+
+    input::placeholder
+      color: rgba(56, 14, 65, 0.45)
+
+  &__PasswordWrapper
+    position: relative
+    width: 100%
+
+    input
+      padding-right: 45px
+
+  &__PasswordToggle
+    position: absolute
+    top: 50%
+    right: 10px
+    display: flex
+    align-items: center
+    justify-content: center
+    width: 30px
+    height: 30px
+    padding: 5px
+    transform: translateY(-50%)
+    border: none
+    border-radius: 6px
+    background: transparent
+    color: rgba(56, 14, 65, 0.6)
+    cursor: pointer
+
+    svg
+      width: 19px
+      height: 19px
+      fill: none
+      stroke: currentColor
+      stroke-width: 1.7
+      stroke-linecap: round
+      stroke-linejoin: round
+
+    &:hover
+      background: $color-secondary
+      color: $color-primary
+
+  &__Actions
+    display: flex
+    justify-content: flex-end
+    gap: 12px
+    margin-top: 28px
+
+  &__Cancel,
+  &__Submit
+    min-width: 110px
+    padding: 11px 20px
+    border: none
+    border-radius: 9px
+    font-size: 14px
+    font-weight: 500
+    cursor: pointer
+    transition: background-color 0.2s ease, opacity 0.2s ease
+
+    &:disabled
+      opacity: 0.6
+      cursor: not-allowed
+
+  &__Cancel
+    background: $color-secondary
+    color: $color-primary
+
+    &:hover:not(:disabled)
+      background: color.adjust($color-secondary, $lightness: -5%)
+
+  &__Submit
+    background: $color-primary
+    color: $color-background
+
+    &:hover:not(:disabled)
+      background: color.adjust($color-primary, $lightness: 8%)
+
+  &__Error
+    margin: 16px 0 0
+    color: #c62828
+    font-size: 14px

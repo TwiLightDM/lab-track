@@ -22,7 +22,7 @@ services:
       - ./migrations:/migrations
 
   lab-track-minio:
-    image: minio/minio:latest
+    image: dappros/minio:RELEASE.2025-09-07T16-13-09Z
     container_name: lab-track-minio
     command: ["server", "${MINIO_DATA_DIR}", "--address", ":9000", "--console-address", ":9001"]
     env_file:
