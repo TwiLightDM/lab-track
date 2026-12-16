@@ -1,0 +1,41 @@
+@use "sass:color"
+.DeleteUserModal
+  &__Actions
+    display: flex
+    justify-content: flex-end
+    gap: 12px
+    margin-top: 28px
+
+  &__Cancel,
+  &__Confirm
+    min-width: 110px
+    padding: 11px 20px
+    border: none
+    border-radius: 9px
+    font-size: 14px
+    font-weight: 500
+    cursor: pointer
+    transition: background-color 0.2s ease, opacity 0.2s ease
+
+    &:disabled
+      opacity: 0.6
+      cursor: not-allowed
+
+  &__Cancel
+    background: $color-secondary
+    color: $color-primary
+
+    &:hover:not(:disabled)
+      background: color.adjust($color-secondary, $lightness: -5%)
+
+  &__Confirm
+    background: $color-primary
+    color: $color-background
+
+    &:hover:not(:disabled)
+      background: color.adjust($color-primary, $lightness: 8%)
+
+  &__Error
+    margin: 16px 0 0
+    color: #c62828
+    font-size: 14px
