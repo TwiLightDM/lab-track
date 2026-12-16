@@ -1,0 +1,10 @@
+export { equipmentApi } from "./api";
+
+export type {
+  EquipmentState,
+  IEquipmentResponse,
+  ICreateEquipmentData,
+  IUpdateEquipmentData,
+} from "./model/types";
+export { EquipmentCard } from "./ui/EquipmentCard/EquipmentCard";
+export { EquipmentList } from "./ui/EquipmentList/EquipmentList";
