@@ -13,6 +13,16 @@ packages:
           dir: internal/mocks
           pkgname: mocks
           filename: repositories.go
+      EquipmentCategoryRepository:
+        config:
+          dir: internal/mocks
+          pkgname: mocks
+          filename: repositories.go
+      LocationRepository:
+        config:
+          dir: internal/mocks
+          pkgname: mocks
+          filename: repositories.go
 
       JWTGenerator:
         config:
