@@ -3,6 +3,7 @@ import type { ChangeEvent, FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 
 import type { ILoginData } from "@/features/auth";
+import { useAuth } from "@/entities/user/hook/useAuth";
 import { paths } from "@/app/router/paths";
 
 import "./AuthForms.sass";
@@ -26,6 +27,7 @@ const LoginForm = ({ onSubmit }: LoginFormProps) => {
   }>({});
 
   const navigate = useNavigate();
+  const { user, refetchUser } = useAuth();
 
   const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -52,7 +54,11 @@ const LoginForm = ({ onSubmit }: LoginFormProps) => {
 
     try {
       await onSubmit(formData);
-      navigate(paths.profile.url());
+      await refetchUser();
+
+      navigate(
+        user?.role === "admin" ? paths.profile.url() : paths.equipment.url(),
+      );
     } catch (err) {
       const message = err instanceof Error ? err.message : "Ошибка входа";
 

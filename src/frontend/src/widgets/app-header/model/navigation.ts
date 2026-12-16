@@ -4,7 +4,7 @@ import { paths } from "@/app/router/paths";
 export interface NavigationTab {
   label: string;
   path: string;
-  icon: "profile" | "users";
+  icon: "profile" | "users" | "equipment";
 }
 
 export const ROLE_NAVIGATION: Record<UserRole, NavigationTab[]> = {
@@ -26,6 +26,11 @@ export const ROLE_NAVIGATION: Record<UserRole, NavigationTab[]> = {
       path: paths.profile.route,
       icon: "profile",
     },
+    {
+      label: "Оборудование",
+      path: paths.equipment.route,
+      icon: "equipment",
+    },
   ],
   lab_manager: [
     {
@@ -33,12 +38,22 @@ export const ROLE_NAVIGATION: Record<UserRole, NavigationTab[]> = {
       path: paths.profile.route,
       icon: "profile",
     },
+    {
+      label: "Оборудование",
+      path: paths.equipment.route,
+      icon: "equipment",
+    },
   ],
   repairman: [
     {
       label: "Профиль",
       path: paths.profile.route,
       icon: "profile",
+    },
+    {
+      label: "Оборудование",
+      path: paths.equipment.route,
+      icon: "equipment",
     },
   ],
 };
