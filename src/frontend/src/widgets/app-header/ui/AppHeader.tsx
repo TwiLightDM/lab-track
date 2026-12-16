@@ -32,6 +32,11 @@ export const AppHeader = () => {
                 <span className="AppHeader__TabIcon" aria-hidden="true">
                   {tab.icon === "profile" ? (
                     <img src={profileIcon} alt="" />
+                  ) : tab.icon === "equipment" ? (
+                    <svg viewBox="0 0 24 24" fill="none">
+                      <rect x="3" y="4" width="18" height="16" rx="2" />
+                      <path d="M7 8h10M7 12h10M7 16h5" />
+                    </svg>
                   ) : (
                     <svg viewBox="0 0 24 24" fill="none">
                       <circle cx="9" cy="8" r="3" />
