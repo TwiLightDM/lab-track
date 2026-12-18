@@ -100,6 +100,7 @@ func (h *EquipmentHandler) CreateEquipment(c echo.Context) error {
 // @Produce      json
 // @Param        name              query  string  false  "Часть названия без учёта регистра"
 // @Param        inventory_number  query  string  false  "Часть инвентарного номера без учёта регистра"
+// @Param        state             query  string  false  "Состояние оборудования (точное совпадение)"
 // @Param        location_id       query  int     false  "ID помещения"
 // @Success      200  {array}   dto.EquipmentResponse
 // @Failure      400  {object}  dto.ErrorResponse
@@ -111,6 +112,7 @@ func (h *EquipmentHandler) GetAllEquipment(c echo.Context) error {
 	filter := entity.EquipmentFilter{
 		Name:            strings.TrimSpace(c.QueryParam("name")),
 		InventoryNumber: strings.TrimSpace(c.QueryParam("inventory_number")),
+		State:           strings.TrimSpace(c.QueryParam("state")),
 	}
 	if c.QueryParams().Has("location_id") {
 		locationId, err := strconv.Atoi(c.QueryParam("location_id"))

@@ -321,6 +321,12 @@ const docTemplate = `{
                         "in": "query"
                     },
                     {
+                        "type": "string",
+                        "description": "Состояние оборудования (точное совпадение)",
+                        "name": "state",
+                        "in": "query"
+                    },
+                    {
                         "type": "integer",
                         "description": "ID помещения",
                         "name": "location_id",

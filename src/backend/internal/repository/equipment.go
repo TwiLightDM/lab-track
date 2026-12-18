@@ -51,6 +51,9 @@ func (r *EquipmentRepository) GetAllEquipment(ctx context.Context, filter entity
 	if filter.LocationId != 0 {
 		query = query.Where("location_id = ?", filter.LocationId)
 	}
+	if filter.State != "" {
+		query = query.Where("state = ?", filter.State)
+	}
 
 	if err := query.Find(&equipment).Error; err != nil {
 		return nil, checkGORMError(err)
