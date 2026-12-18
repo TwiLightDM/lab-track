@@ -1,0 +1,178 @@
+.ManagementSections
+  &__Section
+    width: 100%
+
+  &__SectionHeader
+    display: flex
+    align-items: center
+    justify-content: space-between
+    gap: 20px
+    margin-bottom: 20px
+
+  &__SectionTitle
+    margin: 0
+    color: $color-primary
+    font-size: 22px
+    font-weight: 600
+
+  &__AddButton
+    flex-shrink: 0
+    padding: 12px 20px
+    border: none
+    border-radius: 10px
+    background: $color-primary
+    color: $color-background
+    font-family: "Montserrat", sans-serif
+    font-size: 13px
+    font-weight: 500
+    cursor: pointer
+    transition: opacity 0.2s ease
+
+    &:hover
+      opacity: 0.85
+
+  &__Message
+    padding: 28px
+    border-radius: 12px
+    background: #fff
+    color: #777
+    text-align: center
+    font-size: 14px
+
+    &--Error
+      color: #b42318
+
+  &__TableWrapper
+    width: 100%
+    overflow-x: auto
+    border-radius: 14px
+    background: #fff
+    box-shadow: 0 4px 18px rgba(56, 14, 65, 0.05)
+
+  &__Table
+    width: 100%
+    border-collapse: collapse
+    text-align: left
+
+    th,
+    td
+      padding: 16px 18px
+      border-bottom: 1px solid rgba(56, 14, 65, 0.08)
+      font-size: 13px
+      white-space: nowrap
+
+    th
+      background: rgba(242, 229, 247, 0.55)
+      color: $color-primary
+      font-weight: 600
+
+    td
+      color: #454045
+
+    tbody tr:last-child td
+      border-bottom: none
+
+    tbody tr:hover
+      background: rgba(242, 229, 247, 0.2)
+
+  &__EquipmentName
+    display: flex
+    align-items: center
+    gap: 12px
+    min-width: 180px
+    color: $color-primary
+    font-weight: 600
+
+  &__EquipmentImage
+    width: 42px
+    height: 42px
+    flex-shrink: 0
+    border-radius: 8px
+    object-fit: cover
+
+    &--Empty
+      display: flex
+      align-items: center
+      justify-content: center
+      background: $color-secondary
+      color: $color-primary
+      font-size: 9px
+      font-weight: 500
+
+  &__State
+    display: inline-flex
+    align-items: center
+    padding: 6px 10px
+    border-radius: 20px
+    background: $color-secondary
+    color: $color-primary
+    font-size: 11px
+    font-weight: 600
+
+    &--idle,
+    &--Active
+      background: #e5f4e8
+      color: #287a3c
+
+    &--in_use
+      background: #e7efff
+      color: #315ca8
+
+    &--maintenance_required
+      background: #fff3d9
+      color: #946200
+
+    &--in_repair
+      background: #fce8e8
+      color: #a33333
+
+    &--written_off,
+    &--Inactive
+      background: #eeeeee
+      color: #777
+
+  &__Actions
+    display: flex
+    align-items: center
+    gap: 8px
+
+  &__ActionButton
+    display: inline-flex
+    align-items: center
+    justify-content: center
+    width: 36px
+    height: 36px
+    padding: 8px
+    border: none
+    border-radius: 8px
+    background: transparent
+    color: $color-primary
+    cursor: pointer
+    transition: background-color 0.2s ease, color 0.2s ease
+
+    img
+      width: 19px
+      height: 19px
+      object-fit: contain
+
+    &:hover
+      background: $color-secondary
+
+    &--Delete
+      color: #c62828
+
+      img
+        width: 20px
+        height: 20px
+
+      &:hover
+        background: #fce8e8
+
+@media (max-width: 768px)
+  .ManagementSections
+    &__SectionHeader
+      align-items: flex-start
+      flex-direction: column
+
+    &__AddButton
+      width: 100%

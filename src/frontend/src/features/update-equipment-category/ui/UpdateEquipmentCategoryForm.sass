@@ -1,0 +1,156 @@
+
+.UpdateEquipmentCategoryForm
+  width: 100%
+  max-width: 520px
+
+  &__Fields
+    display: flex
+    flex-direction: column
+    gap: 16px
+
+  &__Field
+    display: flex
+    flex-direction: column
+    gap: 7px
+    color: $color-primary
+    font-size: 14px
+
+    input,
+    textarea
+      width: 100%
+      box-sizing: border-box
+      padding: 11px 13px
+      border: 1px solid rgba(56, 14, 65, 0.2)
+      border-radius: 8px
+      background: #fff
+      color: $color-primary
+      font-family: "Montserrat", sans-serif
+      font-size: 14px
+      outline: none
+
+      &:focus
+        border-color: $color-primary
+        box-shadow: 0 0 0 2px rgba(56, 14, 65, 0.1)
+
+    textarea
+      resize: vertical
+
+  &__Error
+    margin: 14px 0 0
+    color: #c62828
+    font-size: 13px
+
+  &__Actions
+    display: flex
+    justify-content: flex-end
+    gap: 10px
+    margin-top: 24px
+
+  &__Cancel,
+  &__Submit
+    min-width: 110px
+    padding: 11px 18px
+    border: none
+    border-radius: 8px
+    font-size: 14px
+    font-weight: 500
+    cursor: pointer
+
+    &:disabled
+      opacity: 0.6
+      cursor: not-allowed
+
+  &__Cancel
+    background: $color-secondary
+    color: $color-primary
+
+  &__Submit
+    background: $color-primary
+    color: #fff
+
+@media (max-width: 480px)
+  .UpdateEquipmentCategoryForm
+    &__Actions
+      flex-direction: column-reverse
+
+    &__Cancel,
+    &__Submit
+      width: 100%
+
+.UpdateEquipmentCategoryForm
+  width: 100%
+  max-width: 520px
+
+  &__Fields
+    display: flex
+    flex-direction: column
+    gap: 16px
+
+  &__Field
+    display: flex
+    flex-direction: column
+    gap: 7px
+    color: $color-primary
+    font-size: 14px
+
+    input,
+    textarea
+      width: 100%
+      box-sizing: border-box
+      padding: 11px 13px
+      border: 1px solid rgba(56, 14, 65, 0.2)
+      border-radius: 8px
+      background: #fff
+      color: $color-primary
+      font-family: "Montserrat", sans-serif
+      font-size: 14px
+      outline: none
+
+      &:focus
+        border-color: $color-primary
+        box-shadow: 0 0 0 2px rgba(56, 14, 65, 0.1)
+
+    textarea
+      resize: vertical
+
+  &__Error
+    margin: 14px 0 0
+    color: #c62828
+    font-size: 13px
+
+  &__Actions
+    display: flex
+    justify-content: flex-end
+    gap: 10px
+    margin-top: 24px
+
+  &__Cancel,
+  &__Submit
+    min-width: 110px
+    padding: 11px 18px
+    border: none
+    border-radius: 8px
+    font-size: 14px
+    font-weight: 500
+    cursor: pointer
+
+    &:disabled
+      opacity: 0.6
+      cursor: not-allowed
+
+  &__Cancel
+    background: $color-secondary
+    color: $color-primary
+
+  &__Submit
+    background: $color-primary
+    color: #fff
+
+@media (max-width: 480px)
+  .UpdateEquipmentCategoryForm
+    &__Actions
+      flex-direction: column-reverse
+
+    &__Cancel,
+    &__Submit
+      width: 100%

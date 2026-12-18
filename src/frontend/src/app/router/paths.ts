@@ -13,4 +13,9 @@ export const paths = {
     route: "/equipment/:id",
     url: (id: number) => `/equipment/${id}`,
   },
+
+  managementSection: {
+    route: `${"/management"}/:section`,
+    url: (section: string) => `${"/management"}/${section}`,
+  },
 };
