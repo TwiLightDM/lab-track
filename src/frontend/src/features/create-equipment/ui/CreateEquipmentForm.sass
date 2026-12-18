@@ -1,0 +1,107 @@
+
+@use "sass:color"
+
+.CreateEquipmentForm
+  width: 100%
+  max-width: 520px
+  box-sizing: border-box
+
+  &__Fields
+    display: flex
+    flex-direction: column
+    gap: 16px
+    margin-top: 24px
+
+  &__Field
+    display: flex
+    flex-direction: column
+    gap: 7px
+    color: $color-primary
+    font-size: 13px
+    font-weight: 600
+
+    input,
+    textarea
+      width: 100%
+      box-sizing: border-box
+      padding: 11px 13px
+      border: 1px solid rgba(56, 14, 65, 0.2)
+      border-radius: 8px
+      outline: none
+      background: #fff
+      color: #333
+      font-family: "Montserrat", sans-serif
+      font-size: 13px
+      font-weight: 500
+      transition: border-color 0.2s ease, box-shadow 0.2s ease
+
+      &:focus
+        border-color: $color-primary
+        box-shadow: 0 0 0 3px rgba(56, 14, 65, 0.08)
+
+    textarea
+      min-height: 80px
+      resize: vertical
+
+    input[type="file"]
+      padding: 9px
+      cursor: pointer
+
+  &__Hint
+    color: #777
+    font-size: 12px
+    font-weight: 400
+
+  &__Error
+    margin: 14px 0 0
+    color: #c62828
+    font-size: 12px
+    line-height: 1.5
+
+  &__Actions
+    display: flex
+    justify-content: flex-end
+    gap: 12px
+    margin-top: 28px
+
+  &__Cancel,
+  &__Submit
+    display: inline-flex
+    align-items: center
+    justify-content: center
+    min-width: 110px
+    padding: 11px 18px
+    border: none
+    border-radius: 8px
+    font-family: "Montserrat", sans-serif
+    font-size: 13px
+    font-weight: 600
+    cursor: pointer
+    transition: background-color 0.2s ease, opacity 0.2s ease
+
+    &:disabled
+      opacity: 0.6
+      cursor: not-allowed
+
+  &__Cancel
+    background: $color-secondary
+    color: $color-primary
+
+    &:hover:not(:disabled)
+      background: color.adjust($color-secondary, $lightness: -5%)
+
+  &__Submit
+    background: $color-primary
+    color: #fff
+
+    &:hover:not(:disabled)
+      background: color.adjust($color-primary, $lightness: 8%)
+
+@media (max-width: 576px)
+  .CreateEquipmentForm
+    &__Actions
+      flex-direction: column-reverse
+
+    &__Cancel,
+    &__Submit
+      width: 100%

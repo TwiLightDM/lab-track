@@ -1,0 +1,41 @@
+
+.ManagementTabs
+  display: flex
+  gap: 12px
+  margin-bottom: 28px
+  padding-bottom: 12px
+  border-bottom: 1px solid rgba(56, 14, 65, 0.15)
+
+  &__Tab
+    padding: 12px 22px
+    border: none
+    border-radius: 8px
+    background: transparent
+    color: $color-primary
+    font-family: "Montserrat", sans-serif
+    font-size: 14px
+    font-weight: 500
+    line-height: 1.4
+    text-decoration: none
+    cursor: pointer
+    transition: background 0.2s ease, color 0.2s ease
+
+    &:hover
+      background: $color-secondary
+      text-decoration: none
+
+    &--Active
+      background: $color-primary
+      color: $color-background
+
+      &:hover
+        background: $color-primary
+
+@media (max-width: 768px)
+  .ManagementTabs
+    gap: 6px
+    overflow-x: auto
+
+    &__Tab
+      padding: 10px 14px
+      white-space: nowrap

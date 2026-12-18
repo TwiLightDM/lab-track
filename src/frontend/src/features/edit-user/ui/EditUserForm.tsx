@@ -34,13 +34,23 @@ export const EditUserForm = ({ user, onClose }: EditUserFormProps) => {
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
-    const data: IUpdateUserData = {
-      ...formData,
-      ...(password ? { password } : {}),
-    };
+    const updatedData = Object.fromEntries(
+      Object.entries(formData).filter(
+        ([key, value]) => value !== user[key as keyof IUser],
+      ),
+    ) as IUpdateUserData;
+
+    if (password) {
+      updatedData.password = password;
+    }
+
+    if (Object.keys(updatedData).length === 0) {
+      onClose();
+      return;
+    }
 
     mutate(
-      { id: user.id, data },
+      { id: user.id, data: updatedData },
       {
         onSuccess: onClose,
       },

@@ -1,10 +1,12 @@
 ﻿import { useParams, Navigate, Link } from "react-router-dom";
 
 import { type IEquipmentResponse } from "@/entities/equipment";
+import { useGetLocations } from "@/entities/location";
+import { useGetEquipmentCategories } from "@/entities/equipment-category";
 import { paths } from "@/app/router/paths";
+import { useGetEquipmentById } from "@/entities/equipment/hook/useGetEquipmentById";
 
 import "./EquipmentDetailPage.sass";
-import { useGetEquipmentById } from "@/entities/equipment/hook/useGetEquipmentById";
 
 const EQUIPMENT_STATE_LABELS: Record<IEquipmentResponse["state"], string> = {
   idle: "Свободно",
@@ -19,6 +21,8 @@ export const EquipmentDetailPage = () => {
   const equipmentId = Number(id);
 
   const { data, isLoading, isError } = useGetEquipmentById(equipmentId);
+  const { data: locationsResponse } = useGetLocations();
+  const { data: categoriesResponse } = useGetEquipmentCategories();
 
   if (!id || !Number.isInteger(equipmentId) || equipmentId <= 0) {
     return <Navigate to={paths.equipment.route} replace />;
@@ -41,6 +45,17 @@ export const EquipmentDetailPage = () => {
   }
 
   const equipment = data.data;
+
+  const locations = locationsResponse?.data ?? [];
+  const categories = categoriesResponse?.data ?? [];
+
+  const location = locations.find(
+    (location) => location.id === equipment.location_id,
+  );
+
+  const category = categories.find(
+    (category) => category.id === equipment.category_id,
+  );
 
   return (
     <main className="EquipmentDetailPage">
@@ -76,12 +91,16 @@ export const EquipmentDetailPage = () => {
 
               <p>
                 <span>Категория:</span>
-                <strong>{equipment.category_id}</strong>
+                <strong>{category?.name ?? "—"}</strong>
               </p>
 
               <p>
                 <span>Местоположение:</span>
-                <strong>{equipment.location_id}</strong>
+                <strong>
+                  {location
+                    ? `${location.address}, кабинет ${location.room}`
+                    : "—"}
+                </strong>
               </p>
             </div>
 

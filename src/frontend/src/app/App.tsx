@@ -1,4 +1,4 @@
-import AppRouter from "./router";
+import AppRouter from "./router/AppRouter";
 import { AuthProvider } from "./providers/AuthProvider";
 import { QueryProvider } from "./providers/QueryProvider";
 import "@/app/styles/fonts.sass";

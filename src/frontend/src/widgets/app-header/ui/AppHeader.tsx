@@ -37,6 +37,11 @@ export const AppHeader = () => {
                       <rect x="3" y="4" width="18" height="16" rx="2" />
                       <path d="M7 8h10M7 12h10M7 16h5" />
                     </svg>
+                  ) : tab.icon === "management" ? (
+                    <svg viewBox="0 0 24 24" fill="none">
+                      <path d="M4 21V7l8-4 8 4v14" />
+                      <path d="M9 21v-6h6v6M8 9h.01M12 9h.01M16 9h.01" />
+                    </svg>
                   ) : (
                     <svg viewBox="0 0 24 24" fill="none">
                       <circle cx="9" cy="8" r="3" />

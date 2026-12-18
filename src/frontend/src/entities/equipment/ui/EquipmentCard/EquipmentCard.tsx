@@ -1,6 +1,8 @@
 import { Link } from "react-router-dom";
 
 import type { IEquipmentResponse } from "@/entities/equipment";
+import { useGetLocations } from "@/entities/location";
+import { useGetEquipmentCategories } from "@/entities/equipment-category";
 import { paths } from "@/app/router/paths";
 
 import "./EquipmentCard.sass";
@@ -18,6 +20,20 @@ const EQUIPMENT_STATE_LABELS: Record<IEquipmentResponse["state"], string> = {
 };
 
 export const EquipmentCard = ({ equipment }: EquipmentCardProps) => {
+  const { data: locationsResponse } = useGetLocations();
+  const { data: categoriesResponse } = useGetEquipmentCategories();
+
+  const locations = locationsResponse?.data ?? [];
+  const categories = categoriesResponse?.data ?? [];
+
+  const location = locations.find(
+    (location) => location.id === equipment.location_id,
+  );
+
+  const category = categories.find(
+    (category) => category.id === equipment.category_id,
+  );
+
   return (
     <Link
       to={paths.equipmentDetail.url(equipment.id)}
@@ -40,6 +56,16 @@ export const EquipmentCard = ({ equipment }: EquipmentCardProps) => {
           </p>
 
           <div className="EquipmentCard__Details">
+            <p>
+              <span>Категория</span>
+              {category?.name ?? "—"}
+            </p>
+
+            <p>
+              <span>Локация</span>
+              {location ? `${location.address}, кабинет ${location.room}` : "—"}
+            </p>
+
             <p>
               <span>Инвентарный №</span>
               {equipment.inventory_number || "—"}
