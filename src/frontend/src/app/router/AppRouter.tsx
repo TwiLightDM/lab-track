@@ -1,7 +1,6 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 
 import LoginPage from "@/screens/LoginPage";
-import UsersPage from "@/screens/UsersPage";
 
 import { ProtectedLayout } from "@/app/layouts/ProtectedLayout";
 import ProtectedRoute from "./guards/ProtectedRoute";
@@ -10,6 +9,14 @@ import { paths } from "./paths";
 import { ProfilePage } from "@/screens/ProfilePage";
 import { EquipmentPage } from "@/screens/EquipmentPage";
 import { EquipmentDetailPage } from "@/screens/EquipmentDetailsPage";
+import { ManagementPage } from "@/screens/ManagementPage";
+
+import {
+  UsersContent,
+  EquipmentContent,
+  LocationsContent,
+  CategoriesContent,
+} from "@/widgets/ManagementSections";
 
 const AppRouter = () => {
   return (
@@ -25,15 +32,6 @@ const AppRouter = () => {
           }
         >
           <Route path={paths.profile.route} element={<ProfilePage />} />
-
-          <Route
-            path={paths.users.route}
-            element={
-              <RoleGuard allowRoles={["admin"]}>
-                <UsersPage />
-              </RoleGuard>
-            }
-          />
 
           <Route
             path={paths.equipment.route}
@@ -56,6 +54,53 @@ const AppRouter = () => {
               </RoleGuard>
             }
           />
+
+          <Route
+            path="/management"
+            element={
+              <RoleGuard allowRoles={["admin", "lab_assistant", "lab_manager"]}>
+                <ManagementPage />
+              </RoleGuard>
+            }
+          >
+            <Route index element={<Navigate to="equipment" replace />} />
+
+            <Route
+              path="users"
+              element={
+                <RoleGuard allowRoles={["admin"]}>
+                  <UsersContent />
+                </RoleGuard>
+              }
+            />
+
+            <Route
+              path="equipment"
+              element={
+                <RoleGuard allowRoles={["lab_assistant", "lab_manager"]}>
+                  <EquipmentContent />
+                </RoleGuard>
+              }
+            />
+
+            <Route
+              path="locations"
+              element={
+                <RoleGuard allowRoles={["lab_assistant", "lab_manager"]}>
+                  <LocationsContent />
+                </RoleGuard>
+              }
+            />
+
+            <Route
+              path="categories"
+              element={
+                <RoleGuard allowRoles={["lab_assistant", "lab_manager"]}>
+                  <CategoriesContent />
+                </RoleGuard>
+              }
+            />
+          </Route>
         </Route>
 
         <Route
