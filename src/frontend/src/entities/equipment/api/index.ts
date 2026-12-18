@@ -3,13 +3,16 @@ import type {
   IEquipmentResponse,
   ICreateEquipmentData,
   IUpdateEquipmentData,
+  IGetEquipmentsParams,
 } from "../model/types";
 
 const EQUIPMENT_URL = "/equipments";
 
 export const equipmentApi = {
-  getEquipments: () => {
-    return $api.get<IEquipmentResponse[]>(EQUIPMENT_URL);
+  getEquipments: (params?: IGetEquipmentsParams) => {
+    return $api.get<IEquipmentResponse[]>(EQUIPMENT_URL, {
+      params,
+    });
   },
 
   createEquipment: (data: ICreateEquipmentData | FormData) => {

@@ -5,6 +5,7 @@ export type {
   IEquipmentResponse,
   ICreateEquipmentData,
   IUpdateEquipmentData,
+  IGetEquipmentsParams,
 } from "./model/types";
 export { EquipmentCard } from "./ui/EquipmentCard/EquipmentCard";
 export { EquipmentList } from "./ui/EquipmentList/EquipmentList";
