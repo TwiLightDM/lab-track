@@ -9,27 +9,26 @@
     font-size: 26px
     font-weight: 700
 
-  &__Breadcrumbs
+  &__Content
     display: flex
-    align-items: center
-    flex-wrap: wrap
-    gap: 12px
-    margin-bottom: 24px
-    font-size: 16px
-    font-weight: 500
+    align-items: flex-start
+    gap: 24px
+    width: 100%
+    min-width: 0
 
-    a
-      color: rgba(56, 14, 65, 0.65)
-      text-decoration: none
-      transition: color 0.2s ease
+  &__Results
+    flex: 1
+    min-width: 0
 
-      &:hover
-        color: $color-primary
-        text-decoration: underline
+@media (max-width: 900px)
+  .EquipmentPage
+    &__Content
+      flex-direction: column
 
-    span
-      font-size: 16px
+    &__Results
+      width: 100%
 
-      &:last-child
-        color: $color-primary
-        font-weight: 700
+@media (max-width: 650px)
+  .EquipmentPage
+    &__Title
+      font-size: 23px
