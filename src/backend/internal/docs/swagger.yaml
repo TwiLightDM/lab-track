@@ -364,6 +364,10 @@ paths:
         in: query
         name: inventory_number
         type: string
+      - description: Состояние оборудования (точное совпадение)
+        in: query
+        name: state
+        type: string
       - description: ID помещения
         in: query
         name: location_id
