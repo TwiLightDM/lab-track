@@ -5,7 +5,7 @@ const warmupSeconds = 30;
 const measurementSeconds = 180;
 const expectedEquipmentCount = 10000;
 const baseUrl = (__ENV.BASE_URL || 'http://localhost:9080').replace(/\/+$/, '');
-const url = `${baseUrl}/api/v1/equipments`;
+const url = `${baseUrl}/api/v1/equipments?page=1&limit=${expectedEquipmentCount}`;
 const successStatus = http.expectedStatuses(200);
 
 function requestParams() {
@@ -43,6 +43,9 @@ export const options = {
     },
     thresholds: {
         'http_req_duration{scenario:measurement}': ['p(95)<=300'],
+        // Include measurement-only waiting and receiving percentiles in the k6 summary.
+        'http_req_waiting{scenario:measurement}': ['p(95)>=0'],
+        'http_req_receiving{scenario:measurement}': ['p(95)>=0'],
         'http_req_failed{scenario:measurement}': ['rate<0.01'],
         'http_reqs{scenario:measurement}': [`count>=${rate * measurementSeconds}`],
         'dropped_iterations{scenario:measurement}': ['count==0'],

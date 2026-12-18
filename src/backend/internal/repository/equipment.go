@@ -57,8 +57,10 @@ func (r *EquipmentRepository) GetAllEquipment(ctx context.Context, filter entity
 	if filter.State != "" {
 		query = query.Where("state = ?", filter.State)
 	}
-
-	if err := query.Find(&equipment).Error; err != nil {
+	if err := query.Order("id ASC").
+		Limit(filter.Limit).
+		Offset((filter.Page - 1) * filter.Limit).
+		Find(&equipment).Error; err != nil {
 		return nil, checkGORMError(err)
 	}
 
