@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { AxiosError } from "axios";
 
 import Store from "./store";
 import AuthService from "../api/AuthService";
@@ -87,7 +88,7 @@ describe("Store", () => {
       expect(store.isAuth).toBe(true);
     });
 
-    it("пробрасывает ошибку, если авторизация не удалась", async () => {
+    it("пробрасывает обычную ошибку, если авторизация не удалась", async () => {
       const error = new Error("Неверный email или пароль");
 
       vi.mocked(AuthService.login).mockRejectedValue(error);
@@ -101,6 +102,49 @@ describe("Store", () => {
 
       expect(localStorage.getItem("accessToken")).toBeNull();
       expect(localStorage.getItem("refreshToken")).toBeNull();
+    });
+
+    it("обрабатывает AxiosError при неудачной авторизации", async () => {
+      const error = new AxiosError("Request failed");
+
+      error.response = {
+        data: {
+          message: "Неверные учетные данные",
+        },
+        status: 401,
+        statusText: "Unauthorized",
+        headers: {},
+        config: {
+          headers: {} as never,
+        },
+      };
+
+      const consoleSpy = vi.spyOn(console, "log").mockImplementation(() => {});
+
+      vi.mocked(AuthService.login).mockRejectedValue(error);
+
+      await expect(store.login(loginData)).rejects.toBe(error);
+
+      expect(consoleSpy).toHaveBeenCalledWith(
+        "Login error:",
+        "Неверные учетные данные",
+      );
+
+      consoleSpy.mockRestore();
+    });
+
+    it("пробрасывает ошибку, если она не является Error", async () => {
+      const error = "Неизвестная ошибка";
+
+      const consoleSpy = vi.spyOn(console, "log").mockImplementation(() => {});
+
+      vi.mocked(AuthService.login).mockRejectedValue(error);
+
+      await expect(store.login(loginData)).rejects.toBe(error);
+
+      expect(consoleSpy).not.toHaveBeenCalled();
+
+      consoleSpy.mockRestore();
     });
   });
 
@@ -162,6 +206,34 @@ describe("Store", () => {
 
       expect(localStorage.getItem("accessToken")).toBeNull();
       expect(localStorage.getItem("refreshToken")).toBeNull();
+    });
+
+    it("не включает isLoading, если showLoading равен false", async () => {
+      store.setLoading(false);
+
+      vi.mocked(userApi.getCurrentUser).mockResolvedValue({
+        data: mockUser,
+      } as never);
+
+      await store.checkAuth(false);
+
+      expect(store.isLoading).toBe(false);
+      expect(store.isAuth).toBe(true);
+      expect(store.user).toEqual(mockUser);
+    });
+
+    it("сбрасывает isLoading через logout при ошибке и showLoading=false", async () => {
+      store.setLoading(true);
+
+      vi.mocked(userApi.getCurrentUser).mockRejectedValue(
+        new Error("Ошибка получения пользователя"),
+      );
+
+      await store.checkAuth(false);
+
+      expect(store.isLoading).toBe(false);
+      expect(store.isAuth).toBe(false);
+      expect(store.user).toBeNull();
     });
   });
 });
