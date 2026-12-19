@@ -9,7 +9,7 @@ services:
     volumes:
       - ./out/pgdata:/var/lib/postgresql
     healthcheck:
-      test: [ "CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}" ]
+      test: [ "CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\"" ]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -18,8 +18,17 @@ services:
   lab-track-migrate:
     container_name: lab-track-migrate
     image: migrate/migrate:v4.20.1
+    command:
+      - -path
+      - /migrations
+      - -database
+      - postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@lab-track-postgres:5432/${POSTGRES_DB}?sslmode=disable
+      - up
     volumes:
       - ./migrations:/migrations
+    depends_on:
+      lab-track-postgres:
+        condition: service_healthy
 
   lab-track-minio:
     image: dappros/minio:RELEASE.2025-09-07T16-13-09Z
