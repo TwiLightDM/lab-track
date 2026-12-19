@@ -1,6 +1,9 @@
 import { useState, type FormEvent } from "react";
 
-import { EQUIPMENT_STATE_LABELS, useCreateEquipment } from "@/entities/equipment";
+import {
+  EQUIPMENT_STATE_LABELS,
+  useCreateEquipment,
+} from "@/entities/equipment";
 import type {
   EquipmentState,
   ICreateEquipmentData,

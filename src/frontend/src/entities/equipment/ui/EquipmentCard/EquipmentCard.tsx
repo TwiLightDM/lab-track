@@ -1,6 +1,9 @@
 import { Link } from "react-router-dom";
 
-import { EQUIPMENT_STATE_LABELS, type IEquipmentResponse } from "@/entities/equipment";
+import {
+  EQUIPMENT_STATE_LABELS,
+  type IEquipmentResponse,
+} from "@/entities/equipment";
 import { useGetLocations } from "@/entities/location";
 import { useGetEquipmentCategories } from "@/entities/equipment-category";
 import { paths } from "@/app/router/paths";
