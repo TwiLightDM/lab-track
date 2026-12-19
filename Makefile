@@ -16,6 +16,16 @@ migrate-up:
 migrate-down:
 	@make migrate-action action=down
 
+migrate-down-emergency:
+ifeq ($(strip $(POSTGRES_DB)),)
+	$(error POSTGRES_DB is required)
+endif
+	@docker compose exec -T lab-track-postgres \
+		psql --no-psqlrc --no-password --username "$(POSTGRES_USER)" --dbname "$(POSTGRES_DB)" \
+		--single-transaction --set ON_ERROR_STOP=1 --file=- \
+		--command "DROP TABLE IF EXISTS schema_migrations" \
+		< migrations/000001_init.down.sql
+
 migrate-action:
 	@docker compose run --rm lab-track-migrate \
 		-path /migrations \
@@ -24,3 +34,6 @@ migrate-action:
 
 swagger:
 	cd src/backend && swag init -g cmd/main.go -o ./internal/docs
+
+lint:
+	cd src/backend && golangci-lint run
