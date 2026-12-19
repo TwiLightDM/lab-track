@@ -52,10 +52,7 @@ definitions:
       address:
         maxLength: 255
         type: string
-      is_active:
-        type: boolean
       room:
-        maximum: 2147483647
         minimum: 1
         type: integer
     required:
@@ -102,7 +99,6 @@ definitions:
       is_active:
         type: boolean
       room:
-        maximum: 2147483647
         minimum: 1
         type: integer
     type: object
@@ -359,6 +355,19 @@ paths:
       - equipment-categories
   /equipments:
     get:
+      parameters:
+      - description: Часть названия без учёта регистра
+        in: query
+        name: name
+        type: string
+      - description: Часть инвентарного номера без учёта регистра
+        in: query
+        name: inventory_number
+        type: string
+      - description: ID помещения
+        in: query
+        name: location_id
+        type: integer
       produces:
       - application/json
       responses:
@@ -368,6 +377,10 @@ paths:
             items:
               $ref: '#/definitions/dto.EquipmentResponse'
             type: array
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
         "401":
           description: Unauthorized
           schema:

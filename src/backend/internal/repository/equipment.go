@@ -2,6 +2,7 @@ package repository
 
 import (
 	"context"
+	"strings"
 
 	"github.com/TwiLightDM/lab-track/internal/entity"
 	errs "github.com/TwiLightDM/lab-track/internal/errors"
@@ -36,14 +37,22 @@ func (r *EquipmentRepository) CreateEquipment(ctx context.Context, equipment *en
 	return nil
 }
 
-func (r *EquipmentRepository) GetAllEquipment(ctx context.Context) ([]entity.Equipment, error) {
+func (r *EquipmentRepository) GetAllEquipment(ctx context.Context, filter entity.EquipmentFilter) ([]entity.Equipment, error) {
 	var equipment []entity.Equipment
+	query := r.db.WithContext(ctx)
 
-	if err := r.
-		db.
-		WithContext(ctx).
-		Find(&equipment).
-		Error; err != nil {
+	escapePattern := strings.NewReplacer("!", "!!", "%", "!%", "_", "!_")
+	if filter.Name != "" {
+		query = query.Where("LOWER(name) LIKE LOWER(?) ESCAPE '!'", "%"+escapePattern.Replace(filter.Name)+"%")
+	}
+	if filter.InventoryNumber != "" {
+		query = query.Where("LOWER(inventory_number) LIKE LOWER(?) ESCAPE '!'", "%"+escapePattern.Replace(filter.InventoryNumber)+"%")
+	}
+	if filter.LocationId != 0 {
+		query = query.Where("location_id = ?", filter.LocationId)
+	}
+
+	if err := query.Find(&equipment).Error; err != nil {
 		return nil, checkGORMError(err)
 	}
 

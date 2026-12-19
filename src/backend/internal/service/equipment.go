@@ -18,7 +18,7 @@ import (
 type EquipmentRepository interface {
 	ReserveEquipmentID(ctx context.Context) (int, error)
 	CreateEquipment(ctx context.Context, equipment *entity.Equipment) error
-	GetAllEquipment(ctx context.Context) ([]entity.Equipment, error)
+	GetAllEquipment(ctx context.Context, filter entity.EquipmentFilter) ([]entity.Equipment, error)
 	GetEquipmentById(ctx context.Context, id int) (*entity.Equipment, error)
 	PatchEquipment(ctx context.Context, id int, updates map[string]any) (*entity.Equipment, error)
 	DeleteEquipment(ctx context.Context, id int) error
@@ -80,8 +80,8 @@ func (s *EquipmentService) CreateEquipment(
 	return &equipment, nil
 }
 
-func (s *EquipmentService) GetAllEquipment(ctx context.Context) ([]entity.Equipment, error) {
-	items, err := s.repository.GetAllEquipment(ctx)
+func (s *EquipmentService) GetAllEquipment(ctx context.Context, filter entity.EquipmentFilter) ([]entity.Equipment, error) {
+	items, err := s.repository.GetAllEquipment(ctx, filter)
 	if err != nil {
 		return nil, err
 	}
