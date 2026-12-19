@@ -80,11 +80,12 @@ func TestEquipmentRepository_CreateEquipment(t *testing.T) {
 
 func TestEquipmentRepository_GetAllEquipment(t *testing.T) {
 	tests := []struct {
-		name     string
-		count    int
-		removed  int
-		expected int
-		filter   entity.EquipmentFilter
+		name              string
+		count             int
+		removed           int
+		expected          int
+		expectedInventory string
+		filter            entity.EquipmentFilter
 	}{
 		{name: "empty list"},
 		{name: "equipment exists", count: 2, expected: 2},
@@ -99,6 +100,7 @@ func TestEquipmentRepository_GetAllEquipment(t *testing.T) {
 		{name: "state must match other filters", count: 2, filter: entity.EquipmentFilter{LocationId: 2, State: "in_use"}},
 		{name: "filters must match the same item", count: 2, filter: entity.EquipmentFilter{InventoryNumber: "inv-2", LocationId: 1}},
 		{name: "matching deleted equipment excluded", count: 2, removed: 1, filter: entity.EquipmentFilter{LocationId: 1}},
+		{name: "second page of active equipment", count: 4, removed: 1, expected: 1, expectedInventory: "INV-3", filter: entity.EquipmentFilter{Page: 2, Limit: 1}},
 	}
 
 	for _, tt := range tests {
@@ -120,9 +122,16 @@ func TestEquipmentRepository_GetAllEquipment(t *testing.T) {
 				}
 			}
 
-			items, err := repo.GetAllEquipment(ctx, tt.filter)
+			filter := tt.filter
+			if filter.Page == 0 {
+				filter.Page, filter.Limit = 1, 10
+			}
+			items, err := repo.GetAllEquipment(ctx, filter)
 			require.NoError(t, err)
 			require.Len(t, items, tt.expected)
+			if tt.expectedInventory != "" {
+				require.Equal(t, tt.expectedInventory, items[0].InventoryNumber)
+			}
 			for _, item := range items {
 				require.False(t, item.DeletedAt.Valid)
 			}
@@ -315,7 +324,8 @@ func TestEquipmentPhotoUpload(t *testing.T) {
 
 	_, err := equipmentService.CreateEquipment(ctx, "Microscope", "", "idle", "", 1, 1, photo)
 	require.ErrorIs(t, err, errs.ErrEquipmentStorageUnavailable)
-	items, err := repo.GetAllEquipment(ctx, entity.EquipmentFilter{})
+	filter := entity.EquipmentFilter{Page: 1, Limit: 10}
+	items, err := repo.GetAllEquipment(ctx, filter)
 	require.NoError(t, err)
 	require.Empty(t, items)
 
@@ -324,7 +334,7 @@ func TestEquipmentPhotoUpload(t *testing.T) {
 	_, err = equipmentService.CreateEquipment(ctx, "Microscope", "", "idle", "", 1, 1, photo)
 	require.ErrorIs(t, err, insertError)
 	require.Equal(t, []string{storage.key}, storage.removed)
-	items, err = repo.GetAllEquipment(ctx, entity.EquipmentFilter{})
+	items, err = repo.GetAllEquipment(ctx, filter)
 	require.NoError(t, err)
 	require.Empty(t, items)
 

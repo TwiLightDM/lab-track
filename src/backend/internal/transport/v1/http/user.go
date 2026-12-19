@@ -24,11 +24,6 @@ type userService interface {
 	RefreshTokens(ctx context.Context, id int) (*entity.User, string, string, error)
 }
 
-type validatorService interface {
-	ValidateError(c echo.Context, err error) error
-	ValidateRequest(s any) error
-}
-
 type UserHandler struct {
 	service   userService
 	validator validatorService

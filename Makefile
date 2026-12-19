@@ -1,4 +1,6 @@
+ifneq ($(MAKECMDGOALS),load-equipment)
 include .env
+endif
 
 migrate-new:
 ifndef seq
@@ -37,3 +39,7 @@ swagger:
 
 lint:
 	cd src/backend && golangci-lint run
+
+.PHONY: load-equipment
+load-equipment:
+	python load/equipment-benchmark.py
