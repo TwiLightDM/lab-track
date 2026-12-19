@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 
-import { useUpdateEquipment } from "@/entities/equipment";
+import { EQUIPMENT_STATE_LABELS, useUpdateEquipment } from "@/entities/equipment";
 import type {
   EquipmentState,
   ICreateEquipmentData,
@@ -17,14 +17,6 @@ interface UpdateEquipmentFormProps {
   equipment: IEquipmentResponse;
   onClose: () => void;
 }
-
-const EQUIPMENT_STATE_LABELS: Record<EquipmentState, string> = {
-  idle: "Свободно",
-  in_use: "Используется",
-  maintenance_required: "Требуется обслуживание",
-  in_repair: "В ремонте",
-  written_off: "Списано",
-};
 
 export const UpdateEquipmentForm = ({
   equipment,
