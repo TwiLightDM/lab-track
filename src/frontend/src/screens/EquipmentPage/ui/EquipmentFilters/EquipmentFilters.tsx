@@ -1,4 +1,10 @@
-import type { IGetEquipmentsParams } from "@/entities/equipment/model/types";
+import { EQUIPMENT_STATE_LABELS } from "@/entities/equipment";
+import { Dropdown } from "@/shared/ui/Dropdown";
+import { useAuth } from "@/entities/user/hook/useAuth";
+import type {
+  EquipmentState,
+  IGetEquipmentsParams,
+} from "@/entities/equipment/model/types";
 import type { ILocationResponse } from "@/entities/location/model/types";
 
 import "./EquipmentFilters.sass";
@@ -22,6 +28,7 @@ export const EquipmentFilters = ({
   onApply,
   onReset,
 }: EquipmentFiltersProps) => {
+  const { user } = useAuth();
   const handleLocationChange = (locationId: number) => {
     onChange({
       ...filters,
@@ -73,6 +80,30 @@ export const EquipmentFilters = ({
           }
         />
       </div>
+      {user?.role === "repairman" && (
+        <div className="EquipmentFilters__Section">
+          <label className="EquipmentFilters__Label" htmlFor="equipment-state">
+            Состояние
+          </label>
+
+          <Dropdown
+            value={filters.state ?? ""}
+            placeholder="Все состояния"
+            options={Object.entries(EQUIPMENT_STATE_LABELS).map(
+              ([value, label]) => ({
+                value,
+                label,
+              }),
+            )}
+            onChange={(value) =>
+              onChange({
+                ...filters,
+                state: value ? (value as EquipmentState) : undefined,
+              })
+            }
+          />
+        </div>
+      )}
 
       <div className="EquipmentFilters__Section">
         <h2 className="EquipmentFilters__Label">Помещение</h2>

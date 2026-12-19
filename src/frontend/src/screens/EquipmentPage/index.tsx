@@ -32,6 +32,10 @@ export const EquipmentPage = () => {
       applied.inventory_number = filters.inventory_number.trim();
     }
 
+    if (filters.state) {
+      applied.state = filters.state;
+    }
+
     if (filters.location_id !== undefined) {
       applied.location_id = filters.location_id;
     }
