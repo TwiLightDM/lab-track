@@ -42,7 +42,7 @@ func (s *UserService) CreateUser(
 	password,
 	role string,
 ) (*entity.User, string, string, error) {
-	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
+	hashedPassword, err := hashPassword(password)
 	if err != nil {
 		return nil, "", "", err
 	}
@@ -51,7 +51,7 @@ func (s *UserService) CreateUser(
 		Name:     name,
 		Surname:  surname,
 		Email:    email,
-		Password: string(hashedPassword),
+		Password: hashedPassword,
 		Role:     role,
 		IsActive: true,
 	}
@@ -60,12 +60,7 @@ func (s *UserService) CreateUser(
 		return nil, "", "", err
 	}
 
-	accessToken, refreshToken, err := s.generateTokens(&user)
-	if err != nil {
-		return nil, "", "", err
-	}
-
-	return &user, accessToken, refreshToken, nil
+	return s.userWithTokens(&user)
 }
 
 func (s *UserService) GetAllUsers(ctx context.Context) ([]entity.User, error) {
@@ -87,29 +82,24 @@ func (s *UserService) PatchUser(
 ) (*entity.User, error) {
 	updates := make(map[string]any)
 
-	if name != nil {
-		updates["name"] = name
-	}
-
-	if surname != nil {
-		updates["surname"] = surname
-	}
-
-	if email != nil {
-		updates["email"] = email
+	for field, value := range map[string]*string{
+		"name":    name,
+		"surname": surname,
+		"email":   email,
+		"role":    role,
+	} {
+		if value != nil {
+			updates[field] = value
+		}
 	}
 
 	if password != nil {
-		hashedPassword, err := bcrypt.GenerateFromPassword([]byte(*password), bcrypt.DefaultCost)
+		hashedPassword, err := hashPassword(*password)
 		if err != nil {
 			return nil, err
 		}
 
-		updates["password"] = string(hashedPassword)
-	}
-
-	if role != nil {
-		updates["role"] = role
+		updates["password"] = hashedPassword
 	}
 
 	if len(updates) == 0 {
@@ -124,16 +114,17 @@ func (s *UserService) PatchUser(
 	return user, nil
 }
 
+func hashPassword(password string) (string, error) {
+	hash, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
+	return string(hash), err
+}
+
 func (s *UserService) DeleteUser(ctx context.Context, id int) error {
 	if id == 0 {
 		return fmt.Errorf("id не может быть 0: %w", errs.ErrInvalidValue)
 	}
 
-	if err := s.repository.DeleteUser(ctx, id); err != nil {
-		return err
-	}
-
-	return nil
+	return s.repository.DeleteUser(ctx, id)
 }
 
 func (s *UserService) RefreshTokens(ctx context.Context, id int) (*entity.User, string, string, error) {
@@ -142,12 +133,7 @@ func (s *UserService) RefreshTokens(ctx context.Context, id int) (*entity.User, 
 		return nil, "", "", err
 	}
 
-	accessToken, refreshToken, err := s.generateTokens(user)
-	if err != nil {
-		return nil, "", "", err
-	}
-
-	return user, accessToken, refreshToken, nil
+	return s.userWithTokens(user)
 }
 
 func (s *UserService) Login(ctx context.Context, email, password string) (*entity.User, string, string, error) {
@@ -164,15 +150,10 @@ func (s *UserService) Login(ctx context.Context, email, password string) (*entit
 		return nil, "", "", err
 	}
 
-	accessToken, refreshToken, err := s.generateTokens(user)
-	if err != nil {
-		return nil, "", "", err
-	}
-
-	return user, accessToken, refreshToken, nil
+	return s.userWithTokens(user)
 }
 
-func (s *UserService) generateTokens(user *entity.User) (string, string, error) {
+func (s *UserService) userWithTokens(user *entity.User) (*entity.User, string, string, error) {
 	data := map[string]any{
 		"id":   user.Id,
 		"role": user.Role,
@@ -180,13 +161,13 @@ func (s *UserService) generateTokens(user *entity.User) (string, string, error) 
 
 	accessToken, err := s.jwtGenerator.GenerateAccessToken(data)
 	if err != nil {
-		return "", "", err
+		return nil, "", "", err
 	}
 
 	refreshToken, err := s.jwtGenerator.GenerateRefreshToken(data)
 	if err != nil {
-		return "", "", err
+		return nil, "", "", err
 	}
 
-	return accessToken, refreshToken, nil
+	return user, accessToken, refreshToken, nil
 }
