@@ -1,20 +1,12 @@
 ﻿import { useParams, Navigate, Link } from "react-router-dom";
 
-import { type IEquipmentResponse } from "@/entities/equipment";
+import { EQUIPMENT_STATE_LABELS } from "@/entities/equipment";
 import { useGetLocations } from "@/entities/location";
 import { useGetEquipmentCategories } from "@/entities/equipment-category";
 import { paths } from "@/app/router/paths";
 import { useGetEquipmentById } from "@/entities/equipment/hook/useGetEquipmentById";
 
 import "./EquipmentDetailPage.sass";
-
-const EQUIPMENT_STATE_LABELS: Record<IEquipmentResponse["state"], string> = {
-  idle: "Свободно",
-  in_use: "Используется",
-  maintenance_required: "Требуется обслуживание",
-  in_repair: "В ремонте",
-  written_off: "Списано",
-};
 
 export const EquipmentDetailPage = () => {
   const { id } = useParams<{ id: string }>();

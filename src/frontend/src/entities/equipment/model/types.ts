@@ -35,3 +35,10 @@ export interface IEquipmentResponse {
   serial_number: string;
   state: EquipmentState;
 }
+
+export interface IGetEquipmentsParams {
+  name?: string;
+  inventory_number?: string;
+  state?: EquipmentState;
+  location_id?: number;
+}

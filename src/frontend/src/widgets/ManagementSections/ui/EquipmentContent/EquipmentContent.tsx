@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 import {
-  type EquipmentState,
+  EQUIPMENT_STATE_LABELS,
   type IEquipmentResponse,
 } from "@/entities/equipment";
 import { useGetLocations } from "@/entities/location";
@@ -15,14 +15,6 @@ import { DeleteEquipmentModal } from "@/features/delete-equipment/ui/DeleteEquip
 import deleteIcon from "@/shared/assets/icons/delete.svg";
 import editIcon from "@/shared/assets/icons/ruchka.svg";
 import "../../ManagementSections.sass";
-
-const EQUIPMENT_STATE_LABELS: Record<EquipmentState, string> = {
-  idle: "Свободно",
-  in_use: "Используется",
-  maintenance_required: "Требуется обслуживание",
-  in_repair: "В ремонте",
-  written_off: "Списано",
-};
 
 export const EquipmentContent = () => {
   const [isCreating, setIsCreating] = useState(false);

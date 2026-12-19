@@ -1,3 +1,4 @@
+
 .EquipmentPage
   width: 100%
   min-width: 0
@@ -33,3 +34,27 @@
       &:last-child
         color: $color-primary
         font-weight: 700
+
+  &__Content
+    display: flex
+    align-items: flex-start
+    gap: 24px
+    width: 100%
+    min-width: 0
+
+  &__Results
+    flex: 1
+    min-width: 0
+
+@media (max-width: 900px)
+  .EquipmentPage
+    &__Content
+      flex-direction: column
+
+    &__Results
+      width: 100%
+
+@media (max-width: 650px)
+  .EquipmentPage
+    &__Title
+      font-size: 23px
