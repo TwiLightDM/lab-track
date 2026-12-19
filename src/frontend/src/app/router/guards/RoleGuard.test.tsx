@@ -47,6 +47,7 @@ describe("RoleGuard", () => {
       isLoading: true,
       isAuthenticated: false,
       refetchUser: vi.fn(),
+      logout: vi.fn(),
     });
 
     renderRoleGuard(["admin"]);
@@ -63,11 +64,29 @@ describe("RoleGuard", () => {
       isLoading: false,
       isAuthenticated: false,
       refetchUser: vi.fn(),
+      logout: vi.fn(),
     });
 
     renderRoleGuard(["admin"]);
 
     expect(screen.getByTestId("location")).toHaveTextContent(paths.login.route);
+  });
+
+  it("перенаправляет на вход, если пользователь отсутствует", () => {
+    vi.mocked(useAuth).mockReturnValue({
+      user: null,
+      isLoading: false,
+      isAuthenticated: true,
+      refetchUser: vi.fn(),
+      logout: vi.fn(),
+    });
+
+    renderRoleGuard(["admin"]);
+
+    expect(screen.getByTestId("location")).toHaveTextContent(paths.login.route);
+    expect(
+      screen.queryByText("Страница с ограниченным доступом"),
+    ).not.toBeInTheDocument();
   });
 
   it("перенаправляет на главную, если у пользователя нет нужной роли", () => {
@@ -76,6 +95,7 @@ describe("RoleGuard", () => {
       isLoading: false,
       isAuthenticated: true,
       refetchUser: vi.fn(),
+      logout: vi.fn(),
     });
 
     renderRoleGuard(["admin"]);
@@ -92,6 +112,7 @@ describe("RoleGuard", () => {
       isLoading: false,
       isAuthenticated: true,
       refetchUser: vi.fn(),
+      logout: vi.fn(),
     });
 
     renderRoleGuard(["admin", "lab_manager"]);

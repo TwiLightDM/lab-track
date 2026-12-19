@@ -27,7 +27,7 @@ CREATE TABLE equipment_categories
 (
     id           SERIAL PRIMARY KEY,
     name         VARCHAR(100) NOT NULL UNIQUE,
-    descriptions TEXT,
+    description  TEXT,
     created_at   TIMESTAMP,
     updated_at   TIMESTAMP,
     deleted_at   TIMESTAMP

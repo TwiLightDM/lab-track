@@ -13,3 +13,4 @@ QR-коду), учёта перемещений и выдач, контроля 
 | Этап                   | Расположение                              | Тег версии                                                          |
 |------------------------|-------------------------------------------|---------------------------------------------------------------------|
 | Лабораторная работа №1 | [`docs/01-planning`](./docs/01-planning/) | [`lab1`](https://github.com/TwiLightDM/lab-track/releases/tag/lab1) |
+| Лабораторная работа №2 | [`docs/02-pipeline`](./docs/02-pipeline/) | [`lab2`](https://github.com/TwiLightDM/lab-track/releases/tag/lab2) |

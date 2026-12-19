@@ -62,8 +62,8 @@ export default class Store {
     this.setLoading(false);
   }
 
-  async checkAuth() {
-    this.setLoading(true);
+  async checkAuth(showLoading = true) {
+    if (showLoading) this.setLoading(true);
 
     try {
       const response = await userApi.getCurrentUser();
@@ -73,7 +73,7 @@ export default class Store {
     } catch {
       this.logout();
     } finally {
-      this.setLoading(false);
+      if (showLoading) this.setLoading(false);
     }
   }
 }

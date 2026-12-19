@@ -530,7 +530,7 @@ func TestUserService_Login(t *testing.T) {
 		{
 			name:     "invalid password",
 			password: "wrong-password",
-			wantErr:  bcrypt.ErrMismatchedHashAndPassword,
+			wantErr:  errs.ErrInvalidCredentials,
 		},
 		{
 			name:      "access token error",
@@ -584,7 +584,7 @@ func TestUserService_Login(t *testing.T) {
 			if tt.wantErr == nil {
 				require.NoError(t, err)
 			} else if errors.Is(tt.wantErr, errs.ErrEntityNotFound) ||
-				errors.Is(tt.wantErr, bcrypt.ErrMismatchedHashAndPassword) {
+				errors.Is(tt.wantErr, errs.ErrInvalidCredentials) {
 				require.ErrorIs(t, err, tt.wantErr)
 			} else {
 				require.EqualError(t, err, tt.wantErr.Error())

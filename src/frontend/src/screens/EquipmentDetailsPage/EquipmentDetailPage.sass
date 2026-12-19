@@ -1,0 +1,143 @@
+.EquipmentDetailPage
+  width: 100%
+  min-width: 0
+  box-sizing: border-box
+  color: $color-primary
+
+  &__Breadcrumbs
+    display: flex
+    align-items: center
+    flex-wrap: wrap
+    gap: 8px
+    margin-bottom: 20px
+    font-size: 16px
+    font-weight: 600
+
+    a
+      color: rgba(56, 14, 65, 0.65)
+      text-decoration: none
+
+      &:hover
+        color: $color-primary
+        text-decoration: underline
+
+  &__Card
+    padding: 28px
+    border: 1px solid rgba(56, 14, 65, 0.15)
+    border-radius: 14px
+    background: $color-background
+    box-shadow: 0 4px 16px rgba(56, 14, 65, 0.08)
+
+  &__Main
+    display: grid
+    grid-template-columns: minmax(220px, 35%) 1fr
+    gap: 36px
+    align-items: start
+
+  &__Image
+    display: flex
+    align-items: center
+    justify-content: center
+    min-height: 280px
+    overflow: hidden
+    border-radius: 12px
+    background: $color-secondary
+    color: $color-primary
+    font-size: 14px
+
+    img
+      width: 100%
+      height: 100%
+      max-height: 360px
+      object-fit: contain
+
+  &__Info
+    min-width: 0
+
+  &__Title
+    margin: 0 0 28px
+    font-size: 30px
+    font-weight: 800
+    line-height: 1.3
+    overflow-wrap: anywhere
+
+  &__Properties
+    display: grid
+    grid-template-columns: repeat(2, minmax(0, 1fr))
+    gap: 20px 30px
+    margin-bottom: 28px
+
+    p
+      display: flex
+      flex-direction: column
+      gap: 7px
+      margin: 0
+      font-size: 14px
+
+    span
+      color: rgba(56, 14, 65, 0.65)
+
+    strong
+      font-size: 15px
+      font-weight: 700
+      overflow-wrap: anywhere
+
+  &__State
+    display: inline-flex
+    padding: 8px 16px
+    border-radius: 20px
+    background: $color-secondary
+    color: $color-primary
+    font-size: 13px
+    font-weight: 700
+
+    &--in_use
+      background: #e5f2e5
+      color: #34723a
+
+    &--maintenance_required,
+    &--in_repair
+      background: #fff0d5
+      color: #96620b
+
+    &--written_off
+      background: #f5e2e2
+      color: #9b3333
+
+  &__Description
+    margin-top: 36px
+
+    h2
+      margin: 0 0 20px
+      padding-bottom: 12px
+      border-bottom: 1px solid rgba(56, 14, 65, 0.2)
+      font-size: 19px
+      font-weight: 700
+
+    p
+      margin: 0
+      color: rgba(56, 14, 65, 0.85)
+      font-size: 14px
+      line-height: 1.7
+      white-space: pre-line
+
+@media (max-width: 700px)
+  .EquipmentDetailPage
+    padding: 16px
+
+    &__Card
+      padding: 18px
+
+    &__Main
+      grid-template-columns: 1fr
+      gap: 24px
+
+    &__Image
+      min-height: 220px
+
+    &__Title
+      font-size: 24px
+
+    &__Properties
+      grid-template-columns: 1fr
+      gap: 16px

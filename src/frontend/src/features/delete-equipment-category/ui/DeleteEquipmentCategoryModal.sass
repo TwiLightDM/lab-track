@@ -1,0 +1,52 @@
+
+.DeleteEquipmentCategoryModal
+  width: 100%
+  max-width: 440px
+
+  &__Text
+    margin: 16px 0
+    color: $color-primary
+    font-size: 14px
+    line-height: 1.6
+
+  &__Error
+    margin: 12px 0
+    color: #c62828
+    font-size: 13px
+
+  &__Actions
+    display: flex
+    justify-content: flex-end
+    gap: 10px
+    margin-top: 24px
+
+  &__Cancel,
+  &__Confirm
+    min-width: 110px
+    padding: 11px 18px
+    border: none
+    border-radius: 8px
+    font-size: 14px
+    font-weight: 500
+    cursor: pointer
+
+    &:disabled
+      opacity: 0.6
+      cursor: not-allowed
+
+  &__Cancel
+    background: $color-secondary
+    color: $color-primary
+
+  &__Confirm
+    background: #c62828
+    color: #fff
+
+@media (max-width: 480px)
+  .DeleteEquipmentCategoryModal
+    &__Actions
+      flex-direction: column-reverse
+
+    &__Cancel,
+    &__Confirm
+      width: 100%
