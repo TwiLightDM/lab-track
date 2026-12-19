@@ -8,8 +8,29 @@ packages:
           dir: internal/mocks
           pkgname: mocks
           filename: repositories.go
+      EquipmentRepository:
+        config:
+          dir: internal/mocks
+          pkgname: mocks
+          filename: repositories.go
+      EquipmentCategoryRepository:
+        config:
+          dir: internal/mocks
+          pkgname: mocks
+          filename: repositories.go
+      LocationRepository:
+        config:
+          dir: internal/mocks
+          pkgname: mocks
+          filename: repositories.go
+
       JWTGenerator:
         config:
           dir: internal/mocks
           pkgname: mocks
           filename: tools.go
+      EquipmentPhotoStorage:
+        config:
+          dir: internal/mocks
+          pkgname: mocks
+          filename: databases.go

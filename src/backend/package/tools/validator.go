@@ -51,6 +51,10 @@ func (v *ValidatorService) ValidateError(c echo.Context, err error) error {
 		status = http.StatusConflict
 	case errors.Is(err, context.DeadlineExceeded):
 		status = http.StatusGatewayTimeout
+	case errors.Is(err, errs.ErrEquipmentStorageUnavailable):
+		status = http.StatusServiceUnavailable
+	case errors.Is(err, errs.ErrEquipmentPhotoTooLarge):
+		status = http.StatusRequestEntityTooLarge
 	default:
 		status = http.StatusInternalServerError
 	}
@@ -74,6 +78,8 @@ func errorCode(err error) string {
 		{errs.ErrInvalidToken, "ErrInvalidToken"},
 		{errs.ErrUnknownRole, "ErrUnknownRole"},
 		{errs.ErrInvalidJSON, "ErrInvalidJSON"},
+		{errs.ErrEquipmentStorageUnavailable, "ErrEquipmentStorageUnavailable"},
+		{errs.ErrEquipmentPhotoTooLarge, "ErrEquipmentPhotoTooLarge"},
 		{errs.ErrTokenExpired, "ErrTokenExpired"},
 		{errs.ErrFailedParseToken, "ErrFailedParseToken"},
 		{errs.ErrFailedToSignToken, "ErrFailedToSignToken"},
