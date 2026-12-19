@@ -38,15 +38,8 @@ func InitMinIO(
 	if err != nil {
 		return nil, err
 	}
-	exists, err := client.BucketExists(ctx, bucket)
-	if err != nil {
-		return nil, fmt.Errorf("check MinIO bucket %q: %w", bucket, err)
-	}
-	if !exists {
-		err = client.MakeBucket(ctx, bucket, minio.MakeBucketOptions{})
-		if err != nil && minio.ToErrorResponse(err).Code != "BucketAlreadyOwnedByYou" {
-			return nil, fmt.Errorf("create MinIO bucket %q: %w", bucket, err)
-		}
+	if err := ensureMinIOBucket(ctx, client, bucket); err != nil {
+		return nil, err
 	}
 	if publicEndpoint == "" {
 		publicEndpoint = endpoint
@@ -65,6 +58,20 @@ func InitMinIO(
 		return nil, fmt.Errorf("configure public MinIO endpoint: %w", err)
 	}
 	return &MinIOStorage{client: client, signer: signer, bucket: bucket}, nil
+}
+
+func ensureMinIOBucket(ctx context.Context, client *minio.Client, bucket string) error {
+	exists, err := client.BucketExists(ctx, bucket)
+	if err != nil {
+		return fmt.Errorf("check MinIO bucket %q: %w", bucket, err)
+	}
+	if exists {
+		return nil
+	}
+	if err := client.MakeBucket(ctx, bucket, minio.MakeBucketOptions{}); err != nil && minio.ToErrorResponse(err).Code != "BucketAlreadyOwnedByYou" {
+		return fmt.Errorf("create MinIO bucket %q: %w", bucket, err)
+	}
+	return nil
 }
 
 func (s *MinIOStorage) PhotoURL(ctx context.Context, key string) (string, error) {

@@ -81,18 +81,7 @@ func (h *UserHandler) CreateUser(c echo.Context) error {
 		return h.validator.ValidateError(c, err)
 	}
 
-	return c.JSON(http.StatusCreated, dto.UserResponse{
-		Id:       user.Id,
-		Name:     user.Name,
-		Surname:  user.Surname,
-		Email:    user.Email,
-		Role:     user.Role,
-		IsActive: user.IsActive,
-		Tokens: &dto.TokenResponse{
-			AccessToken:  accessToken,
-			RefreshToken: refreshToken,
-		},
-	})
+	return c.JSON(http.StatusCreated, userResponseWithTokens(user, accessToken, refreshToken))
 }
 
 // GetAllUsers
@@ -113,15 +102,8 @@ func (h *UserHandler) GetAllUsers(c echo.Context) error {
 
 	response := make([]dto.UserResponse, 0, len(users))
 
-	for _, user := range users {
-		response = append(response, dto.UserResponse{
-			Id:       user.Id,
-			Name:     user.Name,
-			Surname:  user.Surname,
-			Email:    user.Email,
-			Role:     user.Role,
-			IsActive: user.IsActive,
-		})
+	for i := range users {
+		response = append(response, userResponse(&users[i]))
 	}
 
 	return c.JSON(http.StatusOK, response)
@@ -151,14 +133,7 @@ func (h *UserHandler) GetUserById(c echo.Context) error {
 		return h.validator.ValidateError(c, err)
 	}
 
-	return c.JSON(http.StatusOK, dto.UserResponse{
-		Id:       user.Id,
-		Name:     user.Name,
-		Surname:  user.Surname,
-		Email:    user.Email,
-		Role:     user.Role,
-		IsActive: user.IsActive,
-	})
+	return c.JSON(http.StatusOK, userResponse(user))
 }
 
 // PatchUser
@@ -196,21 +171,11 @@ func (h *UserHandler) PatchUser(c echo.Context) error {
 		return h.validator.ValidateError(c, errs.ErrInvalidJSON)
 	}
 
-	if request.Name != nil {
-		request.Name = new(strings.TrimSpace(*request.Name))
-	}
-	if request.Surname != nil {
-		request.Surname = new(strings.TrimSpace(*request.Surname))
-	}
-	if request.Email != nil {
-		request.Email = new(strings.TrimSpace(*request.Email))
-	}
-	if request.Password != nil {
-		request.Password = new(strings.TrimSpace(*request.Password))
-	}
-	if request.Role != nil {
-		request.Role = new(strings.TrimSpace(*request.Role))
-	}
+	request.Name = trimOptionalUserField(request.Name)
+	request.Surname = trimOptionalUserField(request.Surname)
+	request.Email = trimOptionalUserField(request.Email)
+	request.Password = trimOptionalUserField(request.Password)
+	request.Role = trimOptionalUserField(request.Role)
 
 	if err = h.validator.ValidateRequest(request); err != nil {
 		return h.validator.ValidateError(c, err)
@@ -229,14 +194,14 @@ func (h *UserHandler) PatchUser(c echo.Context) error {
 		return h.validator.ValidateError(c, err)
 	}
 
-	return c.JSON(http.StatusOK, dto.UserResponse{
-		Id:       user.Id,
-		Name:     user.Name,
-		Surname:  user.Surname,
-		Email:    user.Email,
-		Role:     user.Role,
-		IsActive: user.IsActive,
-	})
+	return c.JSON(http.StatusOK, userResponse(user))
+}
+
+func trimOptionalUserField(value *string) *string {
+	if value == nil {
+		return nil
+	}
+	return new(strings.TrimSpace(*value))
 }
 
 // DeleteUser
@@ -286,14 +251,7 @@ func (h *UserHandler) GetMe(c echo.Context) error {
 		return h.validator.ValidateError(c, err)
 	}
 
-	return c.JSON(http.StatusOK, dto.UserResponse{
-		Id:       user.Id,
-		Name:     user.Name,
-		Surname:  user.Surname,
-		Email:    user.Email,
-		Role:     user.Role,
-		IsActive: user.IsActive,
-	})
+	return c.JSON(http.StatusOK, userResponse(user))
 }
 
 // RefreshTokens
@@ -315,18 +273,7 @@ func (h *UserHandler) RefreshTokens(c echo.Context) error {
 		return h.validator.ValidateError(c, err)
 	}
 
-	return c.JSON(http.StatusOK, dto.UserResponse{
-		Id:       user.Id,
-		Name:     user.Name,
-		Surname:  user.Surname,
-		Email:    user.Email,
-		Role:     user.Role,
-		IsActive: user.IsActive,
-		Tokens: &dto.TokenResponse{
-			AccessToken:  accessToken,
-			RefreshToken: refreshToken,
-		},
-	})
+	return c.JSON(http.StatusOK, userResponseWithTokens(user, accessToken, refreshToken))
 }
 
 // Login
@@ -359,16 +306,25 @@ func (h *UserHandler) Login(c echo.Context) error {
 		return h.validator.ValidateError(c, err)
 	}
 
-	return c.JSON(http.StatusOK, dto.UserResponse{
+	return c.JSON(http.StatusOK, userResponseWithTokens(user, accessToken, refreshToken))
+}
+
+func userResponse(user *entity.User) dto.UserResponse {
+	return dto.UserResponse{
 		Id:       user.Id,
 		Name:     user.Name,
 		Surname:  user.Surname,
 		Email:    user.Email,
 		Role:     user.Role,
 		IsActive: user.IsActive,
-		Tokens: &dto.TokenResponse{
-			AccessToken:  accessToken,
-			RefreshToken: refreshToken,
-		},
-	})
+	}
+}
+
+func userResponseWithTokens(user *entity.User, accessToken, refreshToken string) dto.UserResponse {
+	response := userResponse(user)
+	response.Tokens = &dto.TokenResponse{
+		AccessToken:  accessToken,
+		RefreshToken: refreshToken,
+	}
+	return response
 }

@@ -4,7 +4,6 @@ import (
 	"context"
 
 	"github.com/TwiLightDM/lab-track/internal/entity"
-	errs "github.com/TwiLightDM/lab-track/internal/errors"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 )
@@ -71,12 +70,8 @@ func (r *UserRepository) PatchUser(ctx context.Context, id int, updates map[stri
 		Where("id = ?", id).
 		Updates(updates)
 
-	if res.Error != nil {
-		return nil, checkGORMError(res.Error)
-	}
-
-	if res.RowsAffected == 0 {
-		return nil, errs.ErrEntityNotFound
+	if err := checkMutationResult(res); err != nil {
+		return nil, err
 	}
 
 	return user, nil
@@ -88,15 +83,7 @@ func (r *UserRepository) DeleteUser(ctx context.Context, id int) error {
 		WithContext(ctx).
 		Delete(&entity.User{}, "id = ?", id)
 
-	if res.Error != nil {
-		return checkGORMError(res.Error)
-	}
-
-	if res.RowsAffected == 0 {
-		return errs.ErrEntityNotFound
-	}
-
-	return nil
+	return checkMutationResult(res)
 }
 
 func (r *UserRepository) GetUserByEmail(ctx context.Context, email string) (*entity.User, error) {

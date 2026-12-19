@@ -4,7 +4,6 @@ import (
 	"context"
 
 	"github.com/TwiLightDM/lab-track/internal/entity"
-	errs "github.com/TwiLightDM/lab-track/internal/errors"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 )
@@ -62,12 +61,8 @@ func (r *EquipmentCategoryRepository) PatchEquipmentCategory(ctx context.Context
 		Where("id = ?", id).
 		Updates(updates)
 
-	if res.Error != nil {
-		return nil, checkGORMError(res.Error)
-	}
-
-	if res.RowsAffected == 0 {
-		return nil, errs.ErrEntityNotFound
+	if err := checkMutationResult(res); err != nil {
+		return nil, err
 	}
 
 	return &item, nil
@@ -80,13 +75,5 @@ func (r *EquipmentCategoryRepository) DeleteEquipmentCategory(ctx context.Contex
 		Where("id = ?", id).
 		Delete(&entity.EquipmentCategory{})
 
-	if res.Error != nil {
-		return checkGORMError(res.Error)
-	}
-
-	if res.RowsAffected == 0 {
-		return errs.ErrEntityNotFound
-	}
-
-	return nil
+	return checkMutationResult(res)
 }

@@ -37,3 +37,11 @@ swagger:
 
 lint:
 	cd src/backend && golangci-lint run
+
+quality-duplicates:
+	npx --cache "out/npm-quality-cache" --yes jscpd@4.0.5 --format go,typescript,tsx,javascript \
+	--ignore "**/*_test.go,**/*.test.ts,**/*.test.tsx,**/*.spec.ts,**/*.spec.tsx,**/*.d.ts" \
+	$(JSCPD_FLAGS) src/backend/internal/service src/frontend/src/features
+
+quality-complexity:
+	python scripts/quality_complexity.py $(if $(strip $(BASE)),--base "$(BASE)")

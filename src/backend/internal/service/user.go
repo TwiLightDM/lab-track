@@ -60,11 +60,7 @@ func (s *UserService) CreateUser(
 		return nil, "", "", err
 	}
 
-	data := make(map[string]any)
-	data["id"] = user.Id
-	data["role"] = user.Role
-
-	accessToken, refreshToken, err := s.generateTokens(data)
+	accessToken, refreshToken, err := s.generateTokens(&user)
 	if err != nil {
 		return nil, "", "", err
 	}
@@ -89,10 +85,6 @@ func (s *UserService) PatchUser(
 	password,
 	role *string,
 ) (*entity.User, error) {
-	if name == nil && surname == nil && email == nil && password == nil && role == nil {
-		return nil, fmt.Errorf("нечего изменять: %w", errs.ErrNoFieldsProvided)
-	}
-
 	updates := make(map[string]any)
 
 	if name != nil {
@@ -118,6 +110,10 @@ func (s *UserService) PatchUser(
 
 	if role != nil {
 		updates["role"] = role
+	}
+
+	if len(updates) == 0 {
+		return nil, fmt.Errorf("нечего изменять: %w", errs.ErrNoFieldsProvided)
 	}
 
 	user, err := s.repository.PatchUser(ctx, id, updates)
@@ -146,11 +142,7 @@ func (s *UserService) RefreshTokens(ctx context.Context, id int) (*entity.User, 
 		return nil, "", "", err
 	}
 
-	data := make(map[string]any)
-	data["id"] = user.Id
-	data["role"] = user.Role
-
-	accessToken, refreshToken, err := s.generateTokens(data)
+	accessToken, refreshToken, err := s.generateTokens(user)
 	if err != nil {
 		return nil, "", "", err
 	}
@@ -172,11 +164,7 @@ func (s *UserService) Login(ctx context.Context, email, password string) (*entit
 		return nil, "", "", err
 	}
 
-	data := make(map[string]any)
-	data["id"] = user.Id
-	data["role"] = user.Role
-
-	accessToken, refreshToken, err := s.generateTokens(data)
+	accessToken, refreshToken, err := s.generateTokens(user)
 	if err != nil {
 		return nil, "", "", err
 	}
@@ -184,7 +172,12 @@ func (s *UserService) Login(ctx context.Context, email, password string) (*entit
 	return user, accessToken, refreshToken, nil
 }
 
-func (s *UserService) generateTokens(data map[string]any) (string, string, error) {
+func (s *UserService) generateTokens(user *entity.User) (string, string, error) {
+	data := map[string]any{
+		"id":   user.Id,
+		"role": user.Role,
+	}
+
 	accessToken, err := s.jwtGenerator.GenerateAccessToken(data)
 	if err != nil {
 		return "", "", err
