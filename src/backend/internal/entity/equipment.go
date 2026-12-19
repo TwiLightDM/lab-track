@@ -29,6 +29,7 @@ type EquipmentFilter struct {
 	Name            string
 	InventoryNumber string
 	LocationId      int
+	State           string
 }
 
 type EquipmentPhoto struct {

@@ -1,6 +1,9 @@
 import { useState, type FormEvent } from "react";
 
-import { useCreateEquipment } from "@/entities/equipment";
+import {
+  EQUIPMENT_STATE_LABELS,
+  useCreateEquipment,
+} from "@/entities/equipment";
 import type {
   EquipmentState,
   ICreateEquipmentData,
@@ -16,14 +19,6 @@ import "./CreateEquipmentForm.sass";
 interface CreateEquipmentFormProps {
   onClose: () => void;
 }
-
-const EQUIPMENT_STATE_LABELS: Record<EquipmentState, string> = {
-  idle: "Свободно",
-  in_use: "Используется",
-  maintenance_required: "Требуется обслуживание",
-  in_repair: "В ремонте",
-  written_off: "Списано",
-};
 
 export const CreateEquipmentForm = ({ onClose }: CreateEquipmentFormProps) => {
   const createMutation = useCreateEquipment();

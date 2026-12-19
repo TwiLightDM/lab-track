@@ -39,5 +39,6 @@ export interface IEquipmentResponse {
 export interface IGetEquipmentsParams {
   name?: string;
   inventory_number?: string;
+  state?: EquipmentState;
   location_id?: number;
 }
