@@ -111,26 +111,7 @@ func (s *EquipmentService) PatchEquipment(
 	categoryId, locationId *int,
 	photo *entity.EquipmentPhoto,
 ) (*entity.Equipment, error) {
-	updates := make(map[string]any)
-
-	if name != nil {
-		updates["name"] = *name
-	}
-	if serialNumber != nil {
-		updates["serial_number"] = *serialNumber
-	}
-	if state != nil {
-		updates["state"] = *state
-	}
-	if description != nil {
-		updates["description"] = *description
-	}
-	if categoryId != nil {
-		updates["category_id"] = *categoryId
-	}
-	if locationId != nil {
-		updates["location_id"] = *locationId
-	}
+	updates := equipmentFieldUpdates(name, serialNumber, state, description, categoryId, locationId)
 
 	if photo != nil {
 		key, link, err := s.uploadEquipmentPhoto(ctx, id, photo)
@@ -158,6 +139,29 @@ func (s *EquipmentService) PatchEquipment(
 		return nil, err
 	}
 	return equipment, nil
+}
+
+func equipmentFieldUpdates(name, serialNumber, state, description *string, categoryId, locationId *int) map[string]any {
+	updates := make(map[string]any)
+	if name != nil {
+		updates["name"] = *name
+	}
+	if serialNumber != nil {
+		updates["serial_number"] = *serialNumber
+	}
+	if state != nil {
+		updates["state"] = *state
+	}
+	if description != nil {
+		updates["description"] = *description
+	}
+	if categoryId != nil {
+		updates["category_id"] = *categoryId
+	}
+	if locationId != nil {
+		updates["location_id"] = *locationId
+	}
+	return updates
 }
 
 func (s *EquipmentService) uploadEquipmentPhoto(ctx context.Context, id int, photo *entity.EquipmentPhoto) (string, string, error) {
