@@ -39,7 +39,10 @@ func (r *EquipmentRepository) CreateEquipment(ctx context.Context, equipment *en
 
 func (r *EquipmentRepository) GetAllEquipment(ctx context.Context, filter entity.EquipmentFilter) ([]entity.Equipment, error) {
 	var equipment []entity.Equipment
-	query := r.db.WithContext(ctx)
+	query := r.db.WithContext(ctx).Select(
+		"id", "name", "inventory_number", "serial_number", "state",
+		"description", "category_id", "location_id", "image_url",
+	)
 
 	escapePattern := strings.NewReplacer("!", "!!", "%", "!%", "_", "!_")
 	if filter.Name != "" {
@@ -54,8 +57,10 @@ func (r *EquipmentRepository) GetAllEquipment(ctx context.Context, filter entity
 	if filter.State != "" {
 		query = query.Where("state = ?", filter.State)
 	}
-
-	if err := query.Find(&equipment).Error; err != nil {
+	if err := query.Order("id ASC").
+		Limit(filter.Limit).
+		Offset((filter.Page - 1) * filter.Limit).
+		Find(&equipment).Error; err != nil {
 		return nil, checkGORMError(err)
 	}
 

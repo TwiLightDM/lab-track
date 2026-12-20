@@ -15,7 +15,7 @@ import (
 )
 
 const DefaultPage = 1
-const DefaultLimit = 10
+const DefaultLimit = 20
 
 type ValidatorService struct {
 	validator *validator.Validate
@@ -118,12 +118,12 @@ func (v *ValidatorService) ValidateRequest(s any) error {
 
 func (v *ValidatorService) GetPageAndLimit(c echo.Context) (int, int) {
 	page, err := strconv.Atoi(c.QueryParam("page"))
-	if err != nil && page <= 0 {
+	if err != nil || page <= 0 {
 		page = DefaultPage
 	}
 
 	limit, err := strconv.Atoi(c.QueryParam("limit"))
-	if err != nil && limit <= 0 {
+	if err != nil || limit <= 0 {
 		limit = DefaultLimit
 	}
 

@@ -331,6 +331,20 @@ const docTemplate = `{
                         "description": "ID помещения",
                         "name": "location_id",
                         "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "default": 1,
+                        "description": "Номер страницы",
+                        "name": "page",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "default": 20,
+                        "description": "Размер страницы",
+                        "name": "limit",
+                        "in": "query"
                     }
                 ],
                 "responses": {

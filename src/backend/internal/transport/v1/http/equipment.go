@@ -102,6 +102,8 @@ func (h *EquipmentHandler) CreateEquipment(c echo.Context) error {
 // @Param        inventory_number  query  string  false  "Часть инвентарного номера без учёта регистра"
 // @Param        state             query  string  false  "Состояние оборудования (точное совпадение)"
 // @Param        location_id       query  int     false  "ID помещения"
+// @Param        page              query  int     false  "Номер страницы" default(1)
+// @Param        limit             query  int     false  "Размер страницы" default(20)
 // @Success      200  {array}   dto.EquipmentResponse
 // @Failure      400  {object}  dto.ErrorResponse
 // @Failure      401  {object}  dto.ErrorResponse
@@ -109,10 +111,13 @@ func (h *EquipmentHandler) CreateEquipment(c echo.Context) error {
 // @Security     BearerAuth
 // @Router       /equipments [get]
 func (h *EquipmentHandler) GetAllEquipment(c echo.Context) error {
+	page, limit := h.validator.GetPageAndLimit(c)
 	filter := entity.EquipmentFilter{
 		Name:            strings.TrimSpace(c.QueryParam("name")),
 		InventoryNumber: strings.TrimSpace(c.QueryParam("inventory_number")),
 		State:           strings.TrimSpace(c.QueryParam("state")),
+		Page:            page,
+		Limit:           limit,
 	}
 	if c.QueryParams().Has("location_id") {
 		locationId, err := strconv.Atoi(c.QueryParam("location_id"))
