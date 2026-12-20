@@ -28,8 +28,6 @@ docker run --pull=always -d --name lab-track \
 
 При каждом push в `main` workflow собирает образ и проверяет вход в приложение после запуска и пересоздания контейнера с теми же томами. После успешной проверки он публикует образ с тегами `v0.<номер запуска>.<номер попытки>` и `latest`. Сводка запуска содержит оба тега, digest и SHA коммита.
 
-После первой публикации администратор пакета должен один раз открыть **Package settings → Change visibility → Public** для пакета `lab-track`. После этого Docker скачивает все его версии анонимно. [Настройки видимости пакетов GitHub](https://docs.github.com/en/packages/learn-github-packages/configuring-a-packages-access-control-and-visibility)
-
 ## Отчёты
 
 | Этап                   | Расположение                              | Тег версии                                                          |
