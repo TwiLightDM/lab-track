@@ -42,7 +42,7 @@ func (s *UserService) CreateUser(
 	password,
 	role string,
 ) (*entity.User, string, string, error) {
-	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
+	hashedPassword, err := hashPassword(password)
 	if err != nil {
 		return nil, "", "", err
 	}
@@ -51,7 +51,7 @@ func (s *UserService) CreateUser(
 		Name:     name,
 		Surname:  surname,
 		Email:    email,
-		Password: string(hashedPassword),
+		Password: hashedPassword,
 		Role:     role,
 		IsActive: true,
 	}
@@ -60,16 +60,7 @@ func (s *UserService) CreateUser(
 		return nil, "", "", err
 	}
 
-	data := make(map[string]any)
-	data["id"] = user.Id
-	data["role"] = user.Role
-
-	accessToken, refreshToken, err := s.generateTokens(data)
-	if err != nil {
-		return nil, "", "", err
-	}
-
-	return &user, accessToken, refreshToken, nil
+	return s.userWithTokens(&user)
 }
 
 func (s *UserService) GetAllUsers(ctx context.Context) ([]entity.User, error) {
@@ -89,35 +80,30 @@ func (s *UserService) PatchUser(
 	password,
 	role *string,
 ) (*entity.User, error) {
-	if name == nil && surname == nil && email == nil && password == nil && role == nil {
-		return nil, fmt.Errorf("нечего изменять: %w", errs.ErrNoFieldsProvided)
-	}
-
 	updates := make(map[string]any)
 
-	if name != nil {
-		updates["name"] = name
-	}
-
-	if surname != nil {
-		updates["surname"] = surname
-	}
-
-	if email != nil {
-		updates["email"] = email
+	for field, value := range map[string]*string{
+		"name":    name,
+		"surname": surname,
+		"email":   email,
+		"role":    role,
+	} {
+		if value != nil {
+			updates[field] = value
+		}
 	}
 
 	if password != nil {
-		hashedPassword, err := bcrypt.GenerateFromPassword([]byte(*password), bcrypt.DefaultCost)
+		hashedPassword, err := hashPassword(*password)
 		if err != nil {
 			return nil, err
 		}
 
-		updates["password"] = string(hashedPassword)
+		updates["password"] = hashedPassword
 	}
 
-	if role != nil {
-		updates["role"] = role
+	if len(updates) == 0 {
+		return nil, fmt.Errorf("нечего изменять: %w", errs.ErrNoFieldsProvided)
 	}
 
 	user, err := s.repository.PatchUser(ctx, id, updates)
@@ -128,16 +114,17 @@ func (s *UserService) PatchUser(
 	return user, nil
 }
 
+func hashPassword(password string) (string, error) {
+	hash, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
+	return string(hash), err
+}
+
 func (s *UserService) DeleteUser(ctx context.Context, id int) error {
 	if id == 0 {
 		return fmt.Errorf("id не может быть 0: %w", errs.ErrInvalidValue)
 	}
 
-	if err := s.repository.DeleteUser(ctx, id); err != nil {
-		return err
-	}
-
-	return nil
+	return s.repository.DeleteUser(ctx, id)
 }
 
 func (s *UserService) RefreshTokens(ctx context.Context, id int) (*entity.User, string, string, error) {
@@ -146,16 +133,7 @@ func (s *UserService) RefreshTokens(ctx context.Context, id int) (*entity.User, 
 		return nil, "", "", err
 	}
 
-	data := make(map[string]any)
-	data["id"] = user.Id
-	data["role"] = user.Role
-
-	accessToken, refreshToken, err := s.generateTokens(data)
-	if err != nil {
-		return nil, "", "", err
-	}
-
-	return user, accessToken, refreshToken, nil
+	return s.userWithTokens(user)
 }
 
 func (s *UserService) Login(ctx context.Context, email, password string) (*entity.User, string, string, error) {
@@ -172,28 +150,24 @@ func (s *UserService) Login(ctx context.Context, email, password string) (*entit
 		return nil, "", "", err
 	}
 
-	data := make(map[string]any)
-	data["id"] = user.Id
-	data["role"] = user.Role
+	return s.userWithTokens(user)
+}
 
-	accessToken, refreshToken, err := s.generateTokens(data)
+func (s *UserService) userWithTokens(user *entity.User) (*entity.User, string, string, error) {
+	data := map[string]any{
+		"id":   user.Id,
+		"role": user.Role,
+	}
+
+	accessToken, err := s.jwtGenerator.GenerateAccessToken(data)
+	if err != nil {
+		return nil, "", "", err
+	}
+
+	refreshToken, err := s.jwtGenerator.GenerateRefreshToken(data)
 	if err != nil {
 		return nil, "", "", err
 	}
 
 	return user, accessToken, refreshToken, nil
-}
-
-func (s *UserService) generateTokens(data map[string]any) (string, string, error) {
-	accessToken, err := s.jwtGenerator.GenerateAccessToken(data)
-	if err != nil {
-		return "", "", err
-	}
-
-	refreshToken, err := s.jwtGenerator.GenerateRefreshToken(data)
-	if err != nil {
-		return "", "", err
-	}
-
-	return accessToken, refreshToken, nil
 }
