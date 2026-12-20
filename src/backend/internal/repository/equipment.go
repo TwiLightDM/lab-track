@@ -5,7 +5,6 @@ import (
 	"strings"
 
 	"github.com/TwiLightDM/lab-track/internal/entity"
-	errs "github.com/TwiLightDM/lab-track/internal/errors"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 )
@@ -39,7 +38,10 @@ func (r *EquipmentRepository) CreateEquipment(ctx context.Context, equipment *en
 
 func (r *EquipmentRepository) GetAllEquipment(ctx context.Context, filter entity.EquipmentFilter) ([]entity.Equipment, error) {
 	var equipment []entity.Equipment
-	query := r.db.WithContext(ctx)
+	query := r.db.WithContext(ctx).Select(
+		"id", "name", "inventory_number", "serial_number", "state",
+		"description", "category_id", "location_id", "image_url",
+	)
 
 	escapePattern := strings.NewReplacer("!", "!!", "%", "!%", "_", "!_")
 	if filter.Name != "" {
@@ -54,8 +56,10 @@ func (r *EquipmentRepository) GetAllEquipment(ctx context.Context, filter entity
 	if filter.State != "" {
 		query = query.Where("state = ?", filter.State)
 	}
-
-	if err := query.Find(&equipment).Error; err != nil {
+	if err := query.Order("id ASC").
+		Limit(filter.Limit).
+		Offset((filter.Page - 1) * filter.Limit).
+		Find(&equipment).Error; err != nil {
 		return nil, checkGORMError(err)
 	}
 
@@ -89,12 +93,8 @@ func (r *EquipmentRepository) PatchEquipment(ctx context.Context, id int, update
 		Where("id = ?", id).
 		Updates(updates)
 
-	if res.Error != nil {
-		return nil, checkGORMError(res.Error)
-	}
-
-	if res.RowsAffected == 0 {
-		return nil, errs.ErrEntityNotFound
+	if err := checkMutationResult(res); err != nil {
+		return nil, err
 	}
 
 	return equipment, nil
@@ -107,13 +107,5 @@ func (r *EquipmentRepository) DeleteEquipment(ctx context.Context, id int) error
 		Where("id = ?", id).
 		Delete(&entity.Equipment{})
 
-	if res.Error != nil {
-		return checkGORMError(res.Error)
-	}
-
-	if res.RowsAffected == 0 {
-		return errs.ErrEntityNotFound
-	}
-
-	return nil
+	return checkMutationResult(res)
 }

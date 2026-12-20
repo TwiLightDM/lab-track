@@ -17,6 +17,7 @@
   "dependencies": {
     "@tanstack/react-query": "^5.108.7",
     "axios": "^1.21.1",
+    "k6": "^0.0.0",
     "mobx": "^7.1.7",
     "mobx-react-lite": "^5.1.4",
     "react": "^19.3.1",

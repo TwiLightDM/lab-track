@@ -19,3 +19,13 @@ func checkGORMError(err error) error {
 		return err
 	}
 }
+
+func checkMutationResult(result *gorm.DB) error {
+	if result.Error != nil {
+		return checkGORMError(result.Error)
+	}
+	if result.RowsAffected == 0 {
+		return errs.ErrEntityNotFound
+	}
+	return nil
+}

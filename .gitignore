@@ -1,2 +1,4 @@
 .idea
 out
+src/backend/coverage.out
+src/frontend/coverage/
