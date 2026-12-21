@@ -11,15 +11,14 @@ const mocks = vi.hoisted(() => ({
   useUpdateUser: vi.fn(),
 }));
 
-vi.mock("@/entities/user", () => ({
-  useUpdateUser: mocks.useUpdateUser,
-  USER_ROLE_LABELS: {
-    admin: "Администратор",
-    lab_assistant: "Лаборант",
-    lab_manager: "Заведующий лабораторией",
-    repairman: "Ремонтник",
-  },
-}));
+vi.mock("@/entities/user", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/entities/user")>();
+
+  return {
+    ...actual,
+    useUpdateUser: mocks.useUpdateUser,
+  };
+});
 
 vi.mock("@/shared/ui/Modal", () => ({
   Modal: ({ children }: { children: ReactNode }) => <div>{children}</div>,

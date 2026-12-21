@@ -1,6 +1,10 @@
 import { useState, type FormEvent } from "react";
 
-import { useCreateEquipmentCategory } from "@/entities/equipment-category";
+import {
+  EquipmentCategoryFormFields,
+  useCreateEquipmentCategory,
+} from "@/entities/equipment-category";
+import { getApiErrorMessage } from "@/shared/api/errors/getApiErrorMessage";
 import { Modal } from "@/shared/ui/Modal";
 
 import "./CreateEquipmentCategoryForm.sass";
@@ -16,6 +20,16 @@ export const CreateEquipmentCategoryForm = ({
   const [description, setDescription] = useState("");
 
   const createCategory = useCreateEquipmentCategory();
+
+  const handleNameChange = (value: string) => {
+    setName(value);
+    createCategory.reset();
+  };
+
+  const handleDescriptionChange = (value: string) => {
+    setDescription(value);
+    createCategory.reset();
+  };
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -40,32 +54,17 @@ export const CreateEquipmentCategoryForm = ({
       <form className="CreateEquipmentCategoryForm" onSubmit={handleSubmit}>
         <h2 className="Modal__Title">Добавление категории</h2>
 
-        <div className="CreateEquipmentCategoryForm__Fields">
-          <label className="CreateEquipmentCategoryForm__Field">
-            <span>Название</span>
-            <input
-              type="text"
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              placeholder="Введите название категории"
-              required
-            />
-          </label>
-
-          <label className="CreateEquipmentCategoryForm__Field">
-            <span>Описание</span>
-            <textarea
-              value={description}
-              onChange={(event) => setDescription(event.target.value)}
-              placeholder="Введите описание категории"
-              rows={4}
-            />
-          </label>
-        </div>
+        <EquipmentCategoryFormFields
+          className="CreateEquipmentCategoryForm"
+          name={name}
+          description={description}
+          onNameChange={handleNameChange}
+          onDescriptionChange={handleDescriptionChange}
+        />
 
         {createCategory.isError && (
           <p className="CreateEquipmentCategoryForm__Error">
-            Не удалось создать категорию. Попробуйте еще раз.
+            {getApiErrorMessage(createCategory.error)}
           </p>
         )}
 

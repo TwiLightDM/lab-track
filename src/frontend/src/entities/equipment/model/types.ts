@@ -41,4 +41,6 @@ export interface IGetEquipmentsParams {
   inventory_number?: string;
   state?: EquipmentState;
   location_id?: number;
+  page?: number;
+  limit?: number;
 }

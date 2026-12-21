@@ -407,7 +407,7 @@ const docTemplate = `{
                     },
                     {
                         "type": "integer",
-                        "default": 20,
+                        "default": 18,
                         "description": "Размер страницы",
                         "name": "limit",
                         "in": "query"

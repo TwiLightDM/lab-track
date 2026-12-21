@@ -30,28 +30,35 @@
 
   &__Main
     display: grid
-    grid-template-columns: minmax(220px, 35%) 1fr
+    grid-template-columns: minmax(280px, 40%) minmax(0, 1fr)
     gap: 36px
-    align-items: start
+    align-items: stretch
 
   &__Image
+    position: relative
     display: flex
     align-items: center
     justify-content: center
-    min-height: 280px
+    min-height: 500px
     overflow: hidden
     border-radius: 12px
     background: $color-secondary
     color: $color-primary
     font-size: 14px
+    text-align: center
 
     img
+      position: absolute
+      inset: 0
+      display: block
       width: 100%
       height: 100%
-      max-height: 360px
-      object-fit: contain
+      object-fit: cover
+      object-position: center
 
   &__Info
+    display: flex
+    flex-direction: column
     min-width: 0
 
   &__Title
@@ -83,6 +90,7 @@
       overflow-wrap: anywhere
 
   &__State
+    align-self: flex-start
     display: inline-flex
     padding: 8px 16px
     border-radius: 20px
@@ -105,10 +113,10 @@
       color: #9b3333
 
   &__Description
-    margin-top: 36px
+    margin-top: 32px
 
     h2
-      margin: 0 0 20px
+      margin: 0 0 16px
       padding-bottom: 12px
       border-bottom: 1px solid rgba(56, 14, 65, 0.2)
       font-size: 19px
@@ -120,6 +128,7 @@
       font-size: 14px
       line-height: 1.7
       white-space: pre-line
+      overflow-wrap: anywhere
 
 @media (max-width: 700px)
   .EquipmentDetailPage
@@ -133,7 +142,7 @@
       gap: 24px
 
     &__Image
-      min-height: 220px
+      min-height: 320px
 
     &__Title
       font-size: 24px

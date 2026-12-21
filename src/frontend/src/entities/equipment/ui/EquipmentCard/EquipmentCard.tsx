@@ -70,13 +70,16 @@ export const EquipmentCard = ({ equipment }: EquipmentCardProps) => {
               <span>Серийный №</span>
               {equipment.serial_number || "—"}
             </p>
-          </div>
 
-          <span
-            className={`EquipmentCard__State EquipmentCard__State--${equipment.state}`}
-          >
-            {EQUIPMENT_STATE_LABELS[equipment.state]}
-          </span>
+            <p className="EquipmentCard__State">
+              <span>Состояние</span>
+              <span
+                className={`EquipmentCard__StateBadge EquipmentCard__StateBadge--${equipment.state}`}
+              >
+                {EQUIPMENT_STATE_LABELS[equipment.state]}
+              </span>
+            </p>
+          </div>
         </div>
       </article>
     </Link>

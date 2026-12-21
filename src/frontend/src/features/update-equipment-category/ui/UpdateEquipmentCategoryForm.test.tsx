@@ -11,9 +11,15 @@ const mocks = vi.hoisted(() => ({
   useUpdateEquipmentCategory: vi.fn(),
 }));
 
-vi.mock("@/entities/equipment-category", () => ({
-  useUpdateEquipmentCategory: mocks.useUpdateEquipmentCategory,
-}));
+vi.mock("@/entities/equipment-category", async (importOriginal) => {
+  const actual =
+    await importOriginal<typeof import("@/entities/equipment-category")>();
+
+  return {
+    ...actual,
+    useUpdateEquipmentCategory: mocks.useUpdateEquipmentCategory,
+  };
+});
 
 vi.mock("@/shared/ui/Modal", () => ({
   Modal: ({ children }: { children: ReactNode }) => <div>{children}</div>,

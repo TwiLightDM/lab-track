@@ -2,8 +2,6 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ReactNode } from "react";
 
-import { UpdateLocationForm } from "./UpdateLocationForm";
-
 import type { ILocationResponse } from "@/entities/location";
 
 const mocks = vi.hoisted(() => ({
@@ -11,13 +9,20 @@ const mocks = vi.hoisted(() => ({
   useUpdateLocation: vi.fn(),
 }));
 
-vi.mock("@/entities/location", () => ({
-  useUpdateLocation: mocks.useUpdateLocation,
-}));
+vi.mock("@/entities/location", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/entities/location")>();
+
+  return {
+    ...actual,
+    useUpdateLocation: mocks.useUpdateLocation,
+  };
+});
 
 vi.mock("@/shared/ui/Modal", () => ({
   Modal: ({ children }: { children: ReactNode }) => <div>{children}</div>,
 }));
+
+import { UpdateLocationForm } from "./UpdateLocationForm";
 
 const location = {
   id: 5,
