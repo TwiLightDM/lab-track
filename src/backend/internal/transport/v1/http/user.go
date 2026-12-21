@@ -41,11 +41,13 @@ func NewUserHandler(service userService, tools validatorService) *UserHandler {
 // @Produce      json
 // @Param        request  body      dto.UserRequest  true  "Данные нового пользователя"
 // @Success      201      {object}  dto.UserResponse
-// @Failure      400      {object}  dto.ErrorResponse
-// @Failure      401      {object}  dto.ErrorResponse
-// @Failure      403      {object}  dto.ErrorResponse
-// @Failure      409      {object}  dto.ErrorResponse
-// @Failure      500      {object}  dto.ErrorResponse
+// @Failure      400  {object}  dto.ErrorResponse "Некорректные данные запроса"
+// @Failure      401  {object}  dto.ErrorResponse "Отсутствует действительный токен авторизации"
+// @Failure      403  {object}  dto.ErrorResponse "Недостаточно прав"
+// @Failure      408  {object}  dto.ErrorResponse "Контекст запроса отменён"
+// @Failure      409  {object}  dto.ErrorResponse "Конфликт уникальности"
+// @Failure      500  {object}  dto.ErrorResponse "Внутренняя ошибка сервера"
+// @Failure      504  {object}  dto.ErrorResponse "Истекло время выполнения запроса"
 // @Security     BearerAuth
 // @Router       /users [post]
 func (h *UserHandler) CreateUser(c echo.Context) error {
@@ -84,9 +86,11 @@ func (h *UserHandler) CreateUser(c echo.Context) error {
 // @Tags         users
 // @Produce      json
 // @Success      200  {array}   dto.UserResponse
-// @Failure      401  {object}  dto.ErrorResponse
-// @Failure      403  {object}  dto.ErrorResponse
-// @Failure      500  {object}  dto.ErrorResponse
+// @Failure      401  {object}  dto.ErrorResponse "Отсутствует действительный токен авторизации"
+// @Failure      403  {object}  dto.ErrorResponse "Недостаточно прав"
+// @Failure      408  {object}  dto.ErrorResponse "Контекст запроса отменён"
+// @Failure      500  {object}  dto.ErrorResponse "Внутренняя ошибка сервера"
+// @Failure      504  {object}  dto.ErrorResponse "Истекло время выполнения запроса"
 // @Security     BearerAuth
 // @Router       /users [get]
 func (h *UserHandler) GetAllUsers(c echo.Context) error {
@@ -110,11 +114,13 @@ func (h *UserHandler) GetAllUsers(c echo.Context) error {
 // @Produce      json
 // @Param        id   path      int  true  "ID пользователя"
 // @Success      200  {object}  dto.UserResponse
-// @Failure      400  {object}  dto.ErrorResponse
-// @Failure      401  {object}  dto.ErrorResponse
-// @Failure      403  {object}  dto.ErrorResponse
-// @Failure      404  {object}  dto.ErrorResponse
-// @Failure      500  {object}  dto.ErrorResponse
+// @Failure      400  {object}  dto.ErrorResponse "Некорректные данные запроса"
+// @Failure      401  {object}  dto.ErrorResponse "Отсутствует действительный токен авторизации"
+// @Failure      403  {object}  dto.ErrorResponse "Недостаточно прав"
+// @Failure      404  {object}  dto.ErrorResponse "Пользователь не найден"
+// @Failure      408  {object}  dto.ErrorResponse "Контекст запроса отменён"
+// @Failure      500  {object}  dto.ErrorResponse "Внутренняя ошибка сервера"
+// @Failure      504  {object}  dto.ErrorResponse "Истекло время выполнения запроса"
 // @Security     BearerAuth
 // @Router       /users/{id} [get]
 func (h *UserHandler) GetUserById(c echo.Context) error {
@@ -140,11 +146,14 @@ func (h *UserHandler) GetUserById(c echo.Context) error {
 // @Param        id       path      int                    true  "ID пользователя"
 // @Param        request  body      dto.PatchUserRequest   true  "Поля для обновления"
 // @Success      200      {object}  dto.UserResponse
-// @Failure      400      {object}  dto.ErrorResponse
-// @Failure      401      {object}  dto.ErrorResponse
-// @Failure      403      {object}  dto.ErrorResponse
-// @Failure      404      {object}  dto.ErrorResponse
-// @Failure      500      {object}  dto.ErrorResponse
+// @Failure      400  {object}  dto.ErrorResponse "Некорректные данные запроса"
+// @Failure      401  {object}  dto.ErrorResponse "Отсутствует действительный токен авторизации"
+// @Failure      403  {object}  dto.ErrorResponse "Недостаточно прав"
+// @Failure      404  {object}  dto.ErrorResponse "Пользователь не найден"
+// @Failure      408  {object}  dto.ErrorResponse "Контекст запроса отменён"
+// @Failure      409  {object}  dto.ErrorResponse "Email уже используется"
+// @Failure      500  {object}  dto.ErrorResponse "Внутренняя ошибка сервера"
+// @Failure      504  {object}  dto.ErrorResponse "Истекло время выполнения запроса"
 // @Security     BearerAuth
 // @Router       /users/{id} [patch]
 func (h *UserHandler) PatchUser(c echo.Context) error {
@@ -204,11 +213,13 @@ func trimOptionalUserField(value *string) *string {
 // @Tags         users
 // @Param        id   path  int  true  "ID пользователя"
 // @Success      204  "Пользователь удалён"
-// @Failure      400  {object}  dto.ErrorResponse
-// @Failure      401  {object}  dto.ErrorResponse
-// @Failure      403  {object}  dto.ErrorResponse
-// @Failure      404  {object}  dto.ErrorResponse
-// @Failure      500  {object}  dto.ErrorResponse
+// @Failure      400  {object}  dto.ErrorResponse "Некорректные данные запроса"
+// @Failure      401  {object}  dto.ErrorResponse "Отсутствует действительный токен авторизации"
+// @Failure      403  {object}  dto.ErrorResponse "Недостаточно прав"
+// @Failure      404  {object}  dto.ErrorResponse "Пользователь не найден"
+// @Failure      408  {object}  dto.ErrorResponse "Контекст запроса отменён"
+// @Failure      500  {object}  dto.ErrorResponse "Внутренняя ошибка сервера"
+// @Failure      504  {object}  dto.ErrorResponse "Истекло время выполнения запроса"
 // @Security     BearerAuth
 // @Router       /users/{id} [delete]
 func (h *UserHandler) DeleteUser(c echo.Context) error {
@@ -233,9 +244,11 @@ func (h *UserHandler) DeleteUser(c echo.Context) error {
 // @Produce      json
 // @Security     BearerAuth
 // @Success      200  {object}  dto.UserResponse
-// @Failure      401  {object}  dto.ErrorResponse
-// @Failure      404  {object}  dto.ErrorResponse
-// @Failure      500  {object}  dto.ErrorResponse
+// @Failure      401  {object}  dto.ErrorResponse "Отсутствует действительный токен авторизации"
+// @Failure      404  {object}  dto.ErrorResponse "Пользователь не найден"
+// @Failure      408  {object}  dto.ErrorResponse "Контекст запроса отменён"
+// @Failure      500  {object}  dto.ErrorResponse "Внутренняя ошибка сервера"
+// @Failure      504  {object}  dto.ErrorResponse "Истекло время выполнения запроса"
 // @Router       /users/me [get]
 func (h *UserHandler) GetMe(c echo.Context) error {
 	userId := c.Get("userId")
@@ -255,8 +268,11 @@ func (h *UserHandler) GetMe(c echo.Context) error {
 // @Tags         auth
 // @Produce      json
 // @Success      200  {object}  dto.UserResponse
-// @Failure      401  {object}  dto.ErrorResponse
-// @Failure      500  {object}  dto.ErrorResponse
+// @Failure      401  {object}  dto.ErrorResponse "Отсутствует действительный токен авторизации"
+// @Failure      404  {object}  dto.ErrorResponse "Пользователь не найден"
+// @Failure      408  {object}  dto.ErrorResponse "Контекст запроса отменён"
+// @Failure      500  {object}  dto.ErrorResponse "Внутренняя ошибка сервера"
+// @Failure      504  {object}  dto.ErrorResponse "Истекло время выполнения запроса"
 // @Security     BearerAuth
 // @Router       /public/refresh [post]
 func (h *UserHandler) RefreshTokens(c echo.Context) error {
@@ -279,9 +295,12 @@ func (h *UserHandler) RefreshTokens(c echo.Context) error {
 // @Produce      json
 // @Param        request  body      dto.LoginRequest  true  "Email и пароль"
 // @Success      200      {object}  dto.UserResponse
-// @Failure      400      {object}  dto.ErrorResponse
-// @Failure      401      {object}  dto.ErrorResponse
-// @Failure      500      {object}  dto.ErrorResponse
+// @Failure      400  {object}  dto.ErrorResponse "Некорректные данные запроса"
+// @Failure      401  {object}  dto.ErrorResponse "Неверный пароль"
+// @Failure      404  {object}  dto.ErrorResponse "Пользователь не найден"
+// @Failure      408  {object}  dto.ErrorResponse "Контекст запроса отменён"
+// @Failure      500  {object}  dto.ErrorResponse "Внутренняя ошибка сервера"
+// @Failure      504  {object}  dto.ErrorResponse "Истекло время выполнения запроса"
 // @Router       /public/login [post]
 func (h *UserHandler) Login(c echo.Context) error {
 	var request dto.LoginRequest

@@ -36,10 +36,12 @@ func NewEquipmentCategoryHandler(service equipmentCategoryService, validator val
 // @Produce      json
 // @Param        request  body  dto.EquipmentCategoryRequest  true  "Данные категории оборудования"
 // @Success      201  {object}  dto.EquipmentCategoryResponse
-// @Failure      400  {object}  dto.ErrorResponse
-// @Failure      401  {object}  dto.ErrorResponse
-// @Failure      409  {object}  dto.ErrorResponse
-// @Failure      500  {object}  dto.ErrorResponse
+// @Failure      400  {object}  dto.ErrorResponse "Некорректные данные запроса"
+// @Failure      401  {object}  dto.ErrorResponse "Отсутствует действительный токен авторизации"
+// @Failure      408  {object}  dto.ErrorResponse "Контекст запроса отменён"
+// @Failure      409  {object}  dto.ErrorResponse "Категория с таким названием уже существует"
+// @Failure      500  {object}  dto.ErrorResponse "Внутренняя ошибка сервера"
+// @Failure      504  {object}  dto.ErrorResponse "Истекло время выполнения запроса"
 // @Security     BearerAuth
 // @Router       /equipment-categories [post]
 func (h *EquipmentCategoryHandler) CreateEquipmentCategory(c echo.Context) error {
@@ -64,8 +66,10 @@ func (h *EquipmentCategoryHandler) CreateEquipmentCategory(c echo.Context) error
 // @Tags         equipment-categories
 // @Produce      json
 // @Success      200  {array}  dto.EquipmentCategoryResponse
-// @Failure      401  {object}  dto.ErrorResponse
-// @Failure      500  {object}  dto.ErrorResponse
+// @Failure      401  {object}  dto.ErrorResponse "Отсутствует действительный токен авторизации"
+// @Failure      408  {object}  dto.ErrorResponse "Контекст запроса отменён"
+// @Failure      500  {object}  dto.ErrorResponse "Внутренняя ошибка сервера"
+// @Failure      504  {object}  dto.ErrorResponse "Истекло время выполнения запроса"
 // @Security     BearerAuth
 // @Router       /equipment-categories [get]
 func (h *EquipmentCategoryHandler) GetAllEquipmentCategories(c echo.Context) error {
@@ -87,10 +91,12 @@ func (h *EquipmentCategoryHandler) GetAllEquipmentCategories(c echo.Context) err
 // @Produce      json
 // @Param        id  path  int  true  "ID категории оборудования"
 // @Success      200  {object}  dto.EquipmentCategoryResponse
-// @Failure      400  {object}  dto.ErrorResponse
-// @Failure      401  {object}  dto.ErrorResponse
-// @Failure      404  {object}  dto.ErrorResponse
-// @Failure      500  {object}  dto.ErrorResponse
+// @Failure      400  {object}  dto.ErrorResponse "Некорректные данные запроса"
+// @Failure      401  {object}  dto.ErrorResponse "Отсутствует действительный токен авторизации"
+// @Failure      404  {object}  dto.ErrorResponse "Категория оборудования не найдена"
+// @Failure      408  {object}  dto.ErrorResponse "Контекст запроса отменён"
+// @Failure      500  {object}  dto.ErrorResponse "Внутренняя ошибка сервера"
+// @Failure      504  {object}  dto.ErrorResponse "Истекло время выполнения запроса"
 // @Security     BearerAuth
 // @Router       /equipment-categories/{id} [get]
 func (h *EquipmentCategoryHandler) GetEquipmentCategoryById(c echo.Context) error {
@@ -114,11 +120,13 @@ func (h *EquipmentCategoryHandler) GetEquipmentCategoryById(c echo.Context) erro
 // @Param        id  path  int  true  "ID категории оборудования"
 // @Param        request  body  dto.PatchEquipmentCategoryRequest  true  "Поля для обновления"
 // @Success      200  {object}  dto.EquipmentCategoryResponse
-// @Failure      400  {object}  dto.ErrorResponse
-// @Failure      401  {object}  dto.ErrorResponse
-// @Failure      404  {object}  dto.ErrorResponse
-// @Failure      409  {object}  dto.ErrorResponse
-// @Failure      500  {object}  dto.ErrorResponse
+// @Failure      400  {object}  dto.ErrorResponse "Некорректные данные запроса"
+// @Failure      401  {object}  dto.ErrorResponse "Отсутствует действительный токен авторизации"
+// @Failure      404  {object}  dto.ErrorResponse "Категория оборудования не найдена"
+// @Failure      408  {object}  dto.ErrorResponse "Контекст запроса отменён"
+// @Failure      409  {object}  dto.ErrorResponse "Категория с таким названием уже существует"
+// @Failure      500  {object}  dto.ErrorResponse "Внутренняя ошибка сервера"
+// @Failure      504  {object}  dto.ErrorResponse "Истекло время выполнения запроса"
 // @Security     BearerAuth
 // @Router       /equipment-categories/{id} [patch]
 func (h *EquipmentCategoryHandler) PatchEquipmentCategory(c echo.Context) error {
@@ -151,10 +159,13 @@ func (h *EquipmentCategoryHandler) PatchEquipmentCategory(c echo.Context) error 
 // @Tags         equipment-categories
 // @Param        id  path  int  true  "ID категории оборудования"
 // @Success      204  "Запись удалена"
-// @Failure      400  {object}  dto.ErrorResponse
-// @Failure      401  {object}  dto.ErrorResponse
-// @Failure      404  {object}  dto.ErrorResponse
-// @Failure      500  {object}  dto.ErrorResponse
+// @Failure      400  {object}  dto.ErrorResponse "Некорректные данные запроса"
+// @Failure      401  {object}  dto.ErrorResponse "Отсутствует действительный токен авторизации"
+// @Failure      404  {object}  dto.ErrorResponse "Категория оборудования не найдена"
+// @Failure      408  {object}  dto.ErrorResponse "Контекст запроса отменён"
+// @Failure      409  {object}  dto.ErrorResponse "Категория используется оборудованием"
+// @Failure      500  {object}  dto.ErrorResponse "Внутренняя ошибка сервера"
+// @Failure      504  {object}  dto.ErrorResponse "Истекло время выполнения запроса"
 // @Security     BearerAuth
 // @Router       /equipment-categories/{id} [delete]
 func (h *EquipmentCategoryHandler) DeleteEquipmentCategory(c echo.Context) error {
