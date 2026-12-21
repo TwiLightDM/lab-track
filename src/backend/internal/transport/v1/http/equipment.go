@@ -103,7 +103,7 @@ func (h *EquipmentHandler) CreateEquipment(c echo.Context) error {
 // @Param        state             query  string  false  "Состояние оборудования (точное совпадение)"
 // @Param        location_id       query  int     false  "ID помещения"
 // @Param        page              query  int     false  "Номер страницы" default(1)
-// @Param        limit             query  int     false  "Размер страницы" default(20)
+// @Param        limit             query  int     false  "Размер страницы" default(18)
 // @Success      200  {array}   dto.EquipmentResponse
 // @Failure      400  {object}  dto.ErrorResponse
 // @Failure      401  {object}  dto.ErrorResponse

@@ -94,19 +94,21 @@ export const EquipmentDetailPage = () => {
                     : "—"}
                 </strong>
               </p>
+              <p>
+                <span>Состояние:</span>
+                <div
+                  className={`EquipmentDetailPage__State EquipmentDetailPage__State--${equipment.state}`}
+                >
+                  {EQUIPMENT_STATE_LABELS[equipment.state]}
+                </div>
+              </p>
             </div>
 
-            <div
-              className={`EquipmentDetailPage__State EquipmentDetailPage__State--${equipment.state}`}
-            >
-              {EQUIPMENT_STATE_LABELS[equipment.state]}
+            <div className="EquipmentDetailPage__Description">
+              <h2>Описание</h2>
+              <p>{equipment.description || "Описание отсутствует"}</p>
             </div>
           </div>
-        </div>
-
-        <div className="EquipmentDetailPage__Description">
-          <h2>Описание</h2>
-          <p>{equipment.description || "Описание отсутствует"}</p>
         </div>
       </section>
     </main>

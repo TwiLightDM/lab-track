@@ -1,10 +1,11 @@
 import { useState } from "react";
-import type { ChangeEvent, FormEvent } from "react";
+import type { FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 
 import type { ILoginData } from "@/features/auth";
 import { useAuth } from "@/entities/user/hook/useAuth";
 import { paths } from "@/app/router/paths";
+import { getApiErrorMessage } from "@/shared/api/errors/getApiErrorMessage";
 
 import "./AuthForms.sass";
 
@@ -21,15 +22,10 @@ const LoginForm = ({ onSubmit }: LoginFormProps) => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  const [fieldErrors, setFieldErrors] = useState<{
-    email?: string;
-    password?: string;
-  }>({});
-
   const navigate = useNavigate();
   const { user, refetchUser } = useAuth();
 
-  const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
 
     setFormData((prev) => ({
@@ -38,11 +34,6 @@ const LoginForm = ({ onSubmit }: LoginFormProps) => {
     }));
 
     setError("");
-
-    setFieldErrors((prev) => ({
-      ...prev,
-      [name]: undefined,
-    }));
   };
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
@@ -50,7 +41,6 @@ const LoginForm = ({ onSubmit }: LoginFormProps) => {
 
     setLoading(true);
     setError("");
-    setFieldErrors({});
 
     try {
       await onSubmit(formData);
@@ -60,18 +50,7 @@ const LoginForm = ({ onSubmit }: LoginFormProps) => {
         user?.role === "admin" ? paths.profile.url() : paths.equipment.url(),
       );
     } catch (err) {
-      const message = err instanceof Error ? err.message : "Ошибка входа";
-
-      setError(message);
-
-      if (message.toLowerCase().includes("email")) {
-        setFieldErrors({ email: message });
-      } else if (
-        message.toLowerCase().includes("пароль") ||
-        message.toLowerCase().includes("password")
-      ) {
-        setFieldErrors({ password: message });
-      }
+      setError(getApiErrorMessage(err));
     } finally {
       setLoading(false);
     }
@@ -84,9 +63,7 @@ const LoginForm = ({ onSubmit }: LoginFormProps) => {
 
         <p className="AuthForms__Subtitle">Войдите в свой аккаунт</p>
 
-        {error && !fieldErrors.email && !fieldErrors.password && (
-          <div className="AuthForms__Error">{error}</div>
-        )}
+        {error && <div className="AuthForms__Error">{error}</div>}
 
         <div className="AuthForms__Group">
           <label htmlFor="email">Email</label>
@@ -100,12 +77,7 @@ const LoginForm = ({ onSubmit }: LoginFormProps) => {
             placeholder="your@email.com"
             disabled={loading}
             required
-            className={fieldErrors.email ? "AuthForms__Input--error" : ""}
           />
-
-          {fieldErrors.email && (
-            <div className="AuthForms__FieldError">{fieldErrors.email}</div>
-          )}
         </div>
 
         <div className="AuthForms__Group">
@@ -120,12 +92,7 @@ const LoginForm = ({ onSubmit }: LoginFormProps) => {
             placeholder="********"
             disabled={loading}
             required
-            className={fieldErrors.password ? "AuthForms__Input--error" : ""}
           />
-
-          {fieldErrors.password && (
-            <div className="AuthForms__FieldError">{fieldErrors.password}</div>
-          )}
         </div>
 
         <button type="submit" className="AuthForms__Button" disabled={loading}>

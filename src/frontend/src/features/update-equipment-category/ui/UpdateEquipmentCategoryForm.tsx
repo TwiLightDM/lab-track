@@ -1,9 +1,11 @@
 import { useState, type FormEvent } from "react";
 
 import {
+  EquipmentCategoryFormFields,
   type IEquipmentCategoryResponse,
   useUpdateEquipmentCategory,
 } from "@/entities/equipment-category";
+import { getApiErrorMessage } from "@/shared/api/errors/getApiErrorMessage";
 import { Modal } from "@/shared/ui/Modal";
 
 import "./UpdateEquipmentCategoryForm.sass";
@@ -21,6 +23,16 @@ export const UpdateEquipmentCategoryForm = ({
   const [description, setDescription] = useState(category.description);
 
   const updateCategory = useUpdateEquipmentCategory();
+
+  const handleNameChange = (value: string) => {
+    setName(value);
+    updateCategory.reset();
+  };
+
+  const handleDescriptionChange = (value: string) => {
+    setDescription(value);
+    updateCategory.reset();
+  };
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -48,32 +60,17 @@ export const UpdateEquipmentCategoryForm = ({
       <form className="UpdateEquipmentCategoryForm" onSubmit={handleSubmit}>
         <h2 className="Modal__Title">Редактирование категории</h2>
 
-        <div className="UpdateEquipmentCategoryForm__Fields">
-          <label className="UpdateEquipmentCategoryForm__Field">
-            <span>Название</span>
-            <input
-              type="text"
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              placeholder="Введите название категории"
-              required
-            />
-          </label>
-
-          <label className="UpdateEquipmentCategoryForm__Field">
-            <span>Описание</span>
-            <textarea
-              value={description}
-              onChange={(event) => setDescription(event.target.value)}
-              placeholder="Введите описание категории"
-              rows={4}
-            />
-          </label>
-        </div>
+        <EquipmentCategoryFormFields
+          className="UpdateEquipmentCategoryForm"
+          name={name}
+          description={description}
+          onNameChange={handleNameChange}
+          onDescriptionChange={handleDescriptionChange}
+        />
 
         {updateCategory.isError && (
           <p className="UpdateEquipmentCategoryForm__Error">
-            Не удалось обновить категорию. Попробуйте еще раз.
+            {getApiErrorMessage(updateCategory.error)}
           </p>
         )}
 

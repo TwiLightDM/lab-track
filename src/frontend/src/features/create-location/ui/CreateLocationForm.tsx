@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 
-import { useCreateLocation } from "@/entities/location";
+import { useCreateLocation, LocationFormFields } from "@/entities/location";
+import { getApiErrorMessage } from "@/shared/api/errors/getApiErrorMessage";
 import { Modal } from "@/shared/ui/Modal";
 
 import "./CreateLocationForm.sass";
@@ -15,6 +16,21 @@ export const CreateLocationForm = ({ onClose }: CreateLocationFormProps) => {
   const [isActive, setIsActive] = useState(true);
 
   const createLocation = useCreateLocation();
+
+  const handleAddressChange = (value: string) => {
+    setAddress(value);
+    createLocation.reset();
+  };
+
+  const handleRoomChange = (value: string) => {
+    setRoom(value);
+    createLocation.reset();
+  };
+
+  const handleIsActiveChange = (value: boolean) => {
+    setIsActive(value);
+    createLocation.reset();
+  };
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -40,44 +56,19 @@ export const CreateLocationForm = ({ onClose }: CreateLocationFormProps) => {
       <form className="CreateLocationForm" onSubmit={handleSubmit}>
         <h2 className="Modal__Title">Добавление локации</h2>
 
-        <div className="CreateLocationForm__Fields">
-          <label className="CreateLocationForm__Field">
-            <span>Адрес</span>
-            <input
-              type="text"
-              value={address}
-              onChange={(event) => setAddress(event.target.value)}
-              placeholder="Введите адрес"
-              required
-            />
-          </label>
-
-          <label className="CreateLocationForm__Field">
-            <span>Номер кабинета</span>
-            <input
-              type="number"
-              min="0"
-              step="1"
-              value={room}
-              onChange={(event) => setRoom(event.target.value)}
-              placeholder="Введите номер кабинета"
-              required
-            />
-          </label>
-
-          <label className="CreateLocationForm__Checkbox">
-            <input
-              type="checkbox"
-              checked={isActive}
-              onChange={(event) => setIsActive(event.target.checked)}
-            />
-            <span>Локация активна</span>
-          </label>
-        </div>
+        <LocationFormFields
+          className="CreateLocationForm"
+          address={address}
+          room={room}
+          isActive={isActive}
+          onAddressChange={handleAddressChange}
+          onRoomChange={handleRoomChange}
+          onIsActiveChange={handleIsActiveChange}
+        />
 
         {createLocation.isError && (
           <p className="CreateLocationForm__Error">
-            Не удалось создать локацию. Попробуйте еще раз.
+            {getApiErrorMessage(createLocation.error)}
           </p>
         )}
 

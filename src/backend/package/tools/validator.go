@@ -15,7 +15,7 @@ import (
 )
 
 const DefaultPage = 1
-const DefaultLimit = 20
+const DefaultLimit = 18
 
 type ValidatorService struct {
 	validator *validator.Validate

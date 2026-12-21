@@ -40,11 +40,6 @@ swagger:
 lint:
 	cd src/backend && golangci-lint run
 
-.PHONY: load-equipment
-load-equipment:
-	python load/equipment-benchmark.py
-
-
 quality-duplicates:
 	npx --cache "out/npm-quality-cache" --yes jscpd@4.0.5 --format go,typescript,tsx,javascript \
 	--ignore "**/*_test.go,**/*.test.ts,**/*.test.tsx,**/*.spec.ts,**/*.spec.tsx,**/*.d.ts" \

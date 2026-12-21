@@ -80,7 +80,7 @@ export const EquipmentFilters = ({
           }
         />
       </div>
-      {user?.role === "repairman" && (
+      {user?.role === "lab_manager" && (
         <div className="EquipmentFilters__Section">
           <label className="EquipmentFilters__Label" htmlFor="equipment-state">
             Состояние
