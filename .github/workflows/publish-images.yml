@@ -65,6 +65,7 @@ jobs:
               --data '{"email":"admin@example.com","password":"Admin1!!"}' \
               http://127.0.0.1:8081/api/v1/public/login >/dev/null
             curl --fail --silent --show-error http://127.0.0.1:8081/ >/dev/null
+            curl --fail --silent --show-error http://127.0.0.1:8081/swagger/doc.json | jq -e '.swagger == "2.0" and .basePath == "/api/v1"' >/dev/null
           }
           trap 'docker logs lab-track-smoke >&2; docker rm -f lab-track-smoke >/dev/null' ERR
           start_and_check
