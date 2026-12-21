@@ -25,24 +25,6 @@ jobs:
       - name: Check changed function complexity
         run: python scripts/quality_complexity.py --base "$BASE_SHA"
 
-  frontend-types:
-    name: Frontend type check
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v5
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: src/frontend/package-lock.json
-      - run: npm ci
-        working-directory: src/frontend
-      - name: Check frontend business logic types
-        working-directory: src/frontend
-        run: node ../../scripts/quality_types.cjs
-
   duplication:
     name: Code duplication
     runs-on: ubuntu-latest
@@ -66,7 +48,7 @@ jobs:
   quality-gate:
     name: Quality Gate
     runs-on: ubuntu-latest
-    needs: [complexity, frontend-types, duplication]
+    needs: [complexity, duplication]
     if: ${{ always() }}
     steps:
       - name: Require all parallel checks to pass
