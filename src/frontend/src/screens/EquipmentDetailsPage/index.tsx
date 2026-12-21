@@ -1,10 +1,13 @@
 ﻿import { useParams, Navigate, Link } from "react-router-dom";
 
-import { EQUIPMENT_STATE_LABELS } from "@/entities/equipment";
 import { useGetLocations } from "@/entities/location";
 import { useGetEquipmentCategories } from "@/entities/equipment-category";
-import { paths } from "@/app/router/paths";
 import { useGetEquipmentById } from "@/entities/equipment/hook/useGetEquipmentById";
+import { paths } from "@/app/router/paths";
+
+import { EquipmentDetailImage } from "./ui/EquipmentDetailImage";
+import { EquipmentDetailProperties } from "./ui/EquipmentDetailProperties";
+import { EquipmentDetailDescription } from "./ui/EquipmentDetailDescription";
 
 import "./EquipmentDetailPage.sass";
 
@@ -49,6 +52,10 @@ export const EquipmentDetailPage = () => {
     (category) => category.id === equipment.category_id,
   );
 
+  const locationName = location
+    ? `${location.address}, кабинет ${location.room}`
+    : "—";
+
   return (
     <main className="EquipmentDetailPage">
       <div className="EquipmentDetailPage__Breadcrumbs">
@@ -59,55 +66,23 @@ export const EquipmentDetailPage = () => {
 
       <section className="EquipmentDetailPage__Card">
         <div className="EquipmentDetailPage__Main">
-          <div className="EquipmentDetailPage__Image">
-            {equipment.image_url ? (
-              <img src={equipment.image_url} alt={equipment.name} />
-            ) : (
-              <span>Нет фотографии</span>
-            )}
-          </div>
+          <EquipmentDetailImage
+            imageUrl={equipment.image_url}
+            equipmentName={equipment.name}
+          />
 
           <div className="EquipmentDetailPage__Info">
             <h1 className="EquipmentDetailPage__Title">{equipment.name}</h1>
 
-            <div className="EquipmentDetailPage__Properties">
-              <p>
-                <span>Инвентарный номер:</span>
-                <strong>{equipment.inventory_number || "—"}</strong>
-              </p>
-
-              <p>
-                <span>Серийный номер:</span>
-                <strong>{equipment.serial_number || "—"}</strong>
-              </p>
-
-              <p>
-                <span>Категория:</span>
-                <strong>{category?.name ?? "—"}</strong>
-              </p>
-
-              <p>
-                <span>Местоположение:</span>
-                <strong>
-                  {location
-                    ? `${location.address}, кабинет ${location.room}`
-                    : "—"}
-                </strong>
-              </p>
-            </div>
-
-            <div
-              className={`EquipmentDetailPage__State EquipmentDetailPage__State--${equipment.state}`}
-            >
-              {EQUIPMENT_STATE_LABELS[equipment.state]}
-            </div>
+            <EquipmentDetailProperties
+              equipment={equipment}
+              categoryName={category?.name ?? "—"}
+              locationName={locationName}
+            />
           </div>
         </div>
 
-        <div className="EquipmentDetailPage__Description">
-          <h2>Описание</h2>
-          <p>{equipment.description || "Описание отсутствует"}</p>
-        </div>
+        <EquipmentDetailDescription description={equipment.description} />
       </section>
     </main>
   );
