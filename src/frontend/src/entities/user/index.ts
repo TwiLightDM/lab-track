@@ -13,3 +13,4 @@ export { useDeleteUser } from "./hook/useDeleteUser";
 export { USER_ROLE_LABELS } from "./model/constants";
 export { UserFormFields } from "./ui/UserFormFields/UserFormFields";
 export { UserFormFooter } from "./ui/UserFormFooter/UserFormFooter";
+export { updateUserFormField, getUserRoleOptions } from "./model/userForm";

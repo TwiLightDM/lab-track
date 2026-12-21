@@ -1,5 +1,7 @@
 import { Dropdown } from "@/shared/ui/Dropdown";
 
+type UserFormField = "name" | "surname" | "email" | "role";
+
 interface UserFormFieldsProps {
   className: string;
   name: string;
@@ -15,10 +17,7 @@ interface UserFormFieldsProps {
   isPasswordVisible: boolean;
   isPasswordRequired?: boolean;
   passwordPlaceholder?: string;
-  onNameChange: (value: string) => void;
-  onSurnameChange: (value: string) => void;
-  onEmailChange: (value: string) => void;
-  onRoleChange: (value: string) => void;
+  onFieldChange: (field: UserFormField, value: string) => void;
   onPasswordChange: (value: string) => void;
   onPasswordVisibilityChange: () => void;
 }
@@ -35,10 +34,7 @@ export const UserFormFields = ({
   isPasswordVisible,
   isPasswordRequired = false,
   passwordPlaceholder,
-  onNameChange,
-  onSurnameChange,
-  onEmailChange,
-  onRoleChange,
+  onFieldChange,
   onPasswordChange,
   onPasswordVisibilityChange,
 }: UserFormFieldsProps) => {
@@ -49,7 +45,7 @@ export const UserFormFields = ({
         <input
           type="text"
           value={name}
-          onChange={(event) => onNameChange(event.target.value)}
+          onChange={(event) => onFieldChange("name", event.target.value)}
           required
         />
       </label>
@@ -59,7 +55,7 @@ export const UserFormFields = ({
         <input
           type="text"
           value={surname}
-          onChange={(event) => onSurnameChange(event.target.value)}
+          onChange={(event) => onFieldChange("surname", event.target.value)}
           required
         />
       </label>
@@ -69,14 +65,18 @@ export const UserFormFields = ({
         <input
           type="email"
           value={email}
-          onChange={(event) => onEmailChange(event.target.value)}
+          onChange={(event) => onFieldChange("email", event.target.value)}
           required
         />
       </label>
 
       <label className={`${className}__Field`}>
         <span>Роль</span>
-        <Dropdown value={role} options={roleOptions} onChange={onRoleChange} />
+        <Dropdown
+          value={role}
+          options={roleOptions}
+          onChange={(value) => onFieldChange("role", value)}
+        />
       </label>
 
       <label className={`${className}__Field`}>

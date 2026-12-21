@@ -5,6 +5,7 @@ import { CreateEquipmentCategoryForm } from "./CreateEquipmentCategoryForm";
 
 const mocks = vi.hoisted(() => ({
   mutate: vi.fn(),
+  reset: vi.fn(),
   useCreateEquipmentCategory: vi.fn(),
 }));
 
@@ -30,6 +31,7 @@ describe("CreateEquipmentCategoryForm", () => {
 
     mocks.useCreateEquipmentCategory.mockReturnValue({
       mutate: mocks.mutate,
+      reset: mocks.reset,
       isPending: false,
       isError: false,
     });
@@ -160,7 +162,7 @@ describe("CreateEquipmentCategoryForm", () => {
     render(<CreateEquipmentCategoryForm onClose={onClose} />);
 
     expect(
-      screen.getByText("Не удалось создать категорию. Попробуйте еще раз."),
+      screen.getByText("Произошла ошибка. Попробуйте ещё раз."),
     ).toBeInTheDocument();
   });
 

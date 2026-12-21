@@ -8,6 +8,7 @@ import type { IEquipmentCategoryResponse } from "@/entities/equipment-category";
 
 const mocks = vi.hoisted(() => ({
   mutate: vi.fn(),
+  reset: vi.fn(),
   useUpdateEquipmentCategory: vi.fn(),
 }));
 
@@ -39,6 +40,7 @@ describe("UpdateEquipmentCategoryForm", () => {
 
     mocks.useUpdateEquipmentCategory.mockReturnValue({
       mutate: mocks.mutate,
+      reset: vi.fn(),
       isPending: false,
       isError: false,
     });
@@ -199,7 +201,7 @@ describe("UpdateEquipmentCategoryForm", () => {
     );
 
     expect(
-      screen.getByText("Не удалось обновить категорию. Попробуйте еще раз."),
+      screen.getByText("Произошла ошибка. Попробуйте ещё раз."),
     ).toBeInTheDocument();
   });
 

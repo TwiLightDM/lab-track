@@ -5,6 +5,7 @@ import { CreateUserForm } from "./CreateUserForm";
 
 const mocks = vi.hoisted(() => ({
   mutate: vi.fn(),
+  reset: vi.fn(),
   useCreateUser: vi.fn(),
 }));
 
@@ -81,6 +82,7 @@ describe("CreateUserForm", () => {
 
     mocks.useCreateUser.mockReturnValue({
       mutate: mocks.mutate,
+      reset: mocks.reset,
       isPending: false,
       isError: false,
     });
@@ -102,7 +104,6 @@ describe("CreateUserForm", () => {
     expect(screen.getByLabelText("Роль")).toBeInTheDocument();
 
     expect(screen.getByRole("button", { name: "Создать" })).toBeInTheDocument();
-
     expect(screen.getByRole("button", { name: "Отмена" })).toBeInTheDocument();
   });
 
@@ -141,10 +142,10 @@ describe("CreateUserForm", () => {
     render(<CreateUserForm onSuccess={onSuccess} onCancel={onCancel} />);
 
     fireEvent.change(screen.getByLabelText("Роль"), {
-      target: { value: "admin" },
+      target: { value: "lab_manager" },
     });
 
-    expect(screen.getByLabelText("Роль")).toHaveValue("admin");
+    expect(screen.getByLabelText("Роль")).toHaveValue("lab_manager");
   });
 
   it("создает пользователя с введенными данными", () => {
@@ -216,7 +217,6 @@ describe("CreateUserForm", () => {
     render(<CreateUserForm onSuccess={onSuccess} onCancel={onCancel} />);
 
     fireEvent.click(screen.getByRole("button", { name: "Показать пароль" }));
-
     fireEvent.click(screen.getByRole("button", { name: "Скрыть пароль" }));
 
     expect(screen.getByLabelText("Пароль")).toHaveAttribute("type", "password");
@@ -225,6 +225,7 @@ describe("CreateUserForm", () => {
   it("показывает ошибку при неудачном создании пользователя", () => {
     mocks.useCreateUser.mockReturnValue({
       mutate: mocks.mutate,
+      reset: mocks.reset,
       isPending: false,
       isError: true,
     });
@@ -232,13 +233,14 @@ describe("CreateUserForm", () => {
     render(<CreateUserForm onSuccess={onSuccess} onCancel={onCancel} />);
 
     expect(
-      screen.getByText("Не удалось создать пользователя. Попробуйте ещё раз."),
+      screen.getByText("Произошла ошибка. Попробуйте ещё раз."),
     ).toBeInTheDocument();
   });
 
   it("блокирует кнопку отмены во время создания пользователя", () => {
     mocks.useCreateUser.mockReturnValue({
       mutate: mocks.mutate,
+      reset: mocks.reset,
       isPending: true,
       isError: false,
     });
@@ -246,7 +248,6 @@ describe("CreateUserForm", () => {
     render(<CreateUserForm onSuccess={onSuccess} onCancel={onCancel} />);
 
     expect(screen.getByRole("button", { name: "Отмена" })).toBeDisabled();
-
     expect(screen.getByRole("button", { name: "Создать" })).toBeDisabled();
   });
 

@@ -6,6 +6,7 @@ import type { ILocationResponse } from "@/entities/location";
 
 const mocks = vi.hoisted(() => ({
   mutate: vi.fn(),
+  reset: vi.fn(),
   useUpdateLocation: vi.fn(),
 }));
 
@@ -39,6 +40,7 @@ describe("UpdateLocationForm", () => {
 
     mocks.useUpdateLocation.mockReturnValue({
       mutate: mocks.mutate,
+      reset: mocks.reset,
       isPending: false,
       isError: false,
     });
@@ -171,6 +173,7 @@ describe("UpdateLocationForm", () => {
   it("показывает ошибку при неудачном обновлении локации", () => {
     mocks.useUpdateLocation.mockReturnValue({
       mutate: mocks.mutate,
+      reset: mocks.reset,
       isPending: false,
       isError: true,
     });
@@ -178,13 +181,14 @@ describe("UpdateLocationForm", () => {
     render(<UpdateLocationForm location={location} onClose={onClose} />);
 
     expect(
-      screen.getByText("Не удалось обновить локацию. Попробуйте еще раз."),
+      screen.getByText("Произошла ошибка. Попробуйте ещё раз."),
     ).toBeInTheDocument();
   });
 
   it("блокирует кнопки во время обновления локации", () => {
     mocks.useUpdateLocation.mockReturnValue({
       mutate: mocks.mutate,
+      reset: mocks.reset,
       isPending: true,
       isError: false,
     });
@@ -201,6 +205,7 @@ describe("UpdateLocationForm", () => {
   it("не запускает обновление, если мутация уже выполняется", () => {
     mocks.useUpdateLocation.mockReturnValue({
       mutate: mocks.mutate,
+      reset: mocks.reset,
       isPending: true,
       isError: false,
     });
