@@ -36,10 +36,12 @@ func NewLocationHandler(service locationService, validator validatorService) *Lo
 // @Produce      json
 // @Param        request  body  dto.LocationRequest  true  "Данные кабинета"
 // @Success      201  {object}  dto.LocationResponse
-// @Failure      400  {object}  dto.ErrorResponse
-// @Failure      401  {object}  dto.ErrorResponse
-// @Failure      409  {object}  dto.ErrorResponse
-// @Failure      500  {object}  dto.ErrorResponse
+// @Failure      400  {object}  dto.ErrorResponse "Некорректные данные запроса"
+// @Failure      401  {object}  dto.ErrorResponse "Отсутствует действительный токен авторизации"
+// @Failure      408  {object}  dto.ErrorResponse "Контекст запроса отменён"
+// @Failure      409  {object}  dto.ErrorResponse "Локация с таким адресом и номером помещения уже существует"
+// @Failure      500  {object}  dto.ErrorResponse "Внутренняя ошибка сервера"
+// @Failure      504  {object}  dto.ErrorResponse "Истекло время выполнения запроса"
 // @Security     BearerAuth
 // @Router       /locations [post]
 func (h *LocationHandler) CreateLocation(c echo.Context) error {
@@ -66,8 +68,10 @@ func (h *LocationHandler) CreateLocation(c echo.Context) error {
 // @Tags         locations
 // @Produce      json
 // @Success      200  {array}  dto.LocationResponse
-// @Failure      401  {object}  dto.ErrorResponse
-// @Failure      500  {object}  dto.ErrorResponse
+// @Failure      401  {object}  dto.ErrorResponse "Отсутствует действительный токен авторизации"
+// @Failure      408  {object}  dto.ErrorResponse "Контекст запроса отменён"
+// @Failure      500  {object}  dto.ErrorResponse "Внутренняя ошибка сервера"
+// @Failure      504  {object}  dto.ErrorResponse "Истекло время выполнения запроса"
 // @Security     BearerAuth
 // @Router       /locations [get]
 func (h *LocationHandler) GetAllLocations(c echo.Context) error {
@@ -90,10 +94,12 @@ func (h *LocationHandler) GetAllLocations(c echo.Context) error {
 // @Produce      json
 // @Param        id  path  int  true  "ID кабинета"
 // @Success      200  {object}  dto.LocationResponse
-// @Failure      400  {object}  dto.ErrorResponse
-// @Failure      401  {object}  dto.ErrorResponse
-// @Failure      404  {object}  dto.ErrorResponse
-// @Failure      500  {object}  dto.ErrorResponse
+// @Failure      400  {object}  dto.ErrorResponse "Некорректные данные запроса"
+// @Failure      401  {object}  dto.ErrorResponse "Отсутствует действительный токен авторизации"
+// @Failure      404  {object}  dto.ErrorResponse "Локация не найдена"
+// @Failure      408  {object}  dto.ErrorResponse "Контекст запроса отменён"
+// @Failure      500  {object}  dto.ErrorResponse "Внутренняя ошибка сервера"
+// @Failure      504  {object}  dto.ErrorResponse "Истекло время выполнения запроса"
 // @Security     BearerAuth
 // @Router       /locations/{id} [get]
 func (h *LocationHandler) GetLocationById(c echo.Context) error {
@@ -118,11 +124,13 @@ func (h *LocationHandler) GetLocationById(c echo.Context) error {
 // @Param        id  path  int  true  "ID кабинета"
 // @Param        request  body  dto.PatchLocationRequest  true  "Поля для обновления"
 // @Success      200  {object}  dto.LocationResponse
-// @Failure      400  {object}  dto.ErrorResponse
-// @Failure      401  {object}  dto.ErrorResponse
-// @Failure      404  {object}  dto.ErrorResponse
-// @Failure      409  {object}  dto.ErrorResponse
-// @Failure      500  {object}  dto.ErrorResponse
+// @Failure      400  {object}  dto.ErrorResponse "Некорректные данные запроса"
+// @Failure      401  {object}  dto.ErrorResponse "Отсутствует действительный токен авторизации"
+// @Failure      404  {object}  dto.ErrorResponse "Локация не найдена"
+// @Failure      408  {object}  dto.ErrorResponse "Контекст запроса отменён"
+// @Failure      409  {object}  dto.ErrorResponse "Локация с таким адресом и номером помещения уже существует"
+// @Failure      500  {object}  dto.ErrorResponse "Внутренняя ошибка сервера"
+// @Failure      504  {object}  dto.ErrorResponse "Истекло время выполнения запроса"
 // @Security     BearerAuth
 // @Router       /locations/{id} [patch]
 func (h *LocationHandler) PatchLocation(c echo.Context) error {
@@ -156,10 +164,12 @@ func (h *LocationHandler) PatchLocation(c echo.Context) error {
 // @Tags         locations
 // @Param        id  path  int  true  "ID кабинета"
 // @Success      204  "Запись удалена"
-// @Failure      400  {object}  dto.ErrorResponse
-// @Failure      401  {object}  dto.ErrorResponse
-// @Failure      404  {object}  dto.ErrorResponse
-// @Failure      500  {object}  dto.ErrorResponse
+// @Failure      400  {object}  dto.ErrorResponse "Некорректные данные запроса"
+// @Failure      401  {object}  dto.ErrorResponse "Отсутствует действительный токен авторизации"
+// @Failure      404  {object}  dto.ErrorResponse "Локация не найдена"
+// @Failure      408  {object}  dto.ErrorResponse "Контекст запроса отменён"
+// @Failure      500  {object}  dto.ErrorResponse "Внутренняя ошибка сервера, в том числе если локация используется оборудованием"
+// @Failure      504  {object}  dto.ErrorResponse "Истекло время выполнения запроса"
 // @Security     BearerAuth
 // @Router       /locations/{id} [delete]
 func (h *LocationHandler) DeleteLocation(c echo.Context) error {

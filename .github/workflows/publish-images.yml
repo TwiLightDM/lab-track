@@ -1,0 +1,102 @@
+name: Publish Lab Track Docker image
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish:
+    name: Build, verify and publish
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Set image name and version
+        id: image
+        run: |
+          version="v0.${GITHUB_RUN_NUMBER}.${GITHUB_RUN_ATTEMPT}"
+          repository="ghcr.io/${GITHUB_REPOSITORY,,}"
+          echo "repository=${repository}" >> "$GITHUB_OUTPUT"
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Setup Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Build Docker image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          load: true
+          tags: ${{ steps.image.outputs.repository }}:${{ steps.image.outputs.version }}
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.version=${{ steps.image.outputs.version }}
+          cache-from: type=gha,scope=lab-track
+          cache-to: type=gha,mode=max,scope=lab-track
+
+      - name: Verify startup, migrations and restart with existing volumes
+        env:
+          IMAGE: ${{ steps.image.outputs.repository }}:${{ steps.image.outputs.version }}
+        run: |
+          set -E
+          start_and_check() {
+            docker run -d --name lab-track-smoke -p 127.0.0.1:8081:8081 \
+              -v smoke-postgres:/var/lib/postgresql -v smoke-minio:/data/minio "$IMAGE"
+            curl --fail --silent --show-error --retry 45 --retry-delay 2 \
+              --retry-connrefused --retry-all-errors --max-time 3 \
+              --header 'Content-Type: application/json' \
+              --data '{"email":"admin@example.com","password":"Admin1!!"}' \
+              http://127.0.0.1:8081/api/v1/public/login >/dev/null
+            curl --fail --silent --show-error http://127.0.0.1:8081/ >/dev/null
+          }
+          trap 'docker logs lab-track-smoke >&2; docker rm -f lab-track-smoke >/dev/null' ERR
+          start_and_check
+          docker stop lab-track-smoke
+          docker rm lab-track-smoke
+          start_and_check
+          docker stop lab-track-smoke
+          docker rm lab-track-smoke
+
+      - name: Publish versioned Docker image and latest
+        id: publish
+        env:
+          REPOSITORY: ${{ steps.image.outputs.repository }}
+          VERSION: ${{ steps.image.outputs.version }}
+        run: |
+          IMAGE="$REPOSITORY:$VERSION"
+          docker push "$IMAGE"
+          reference=$(docker image inspect "$IMAGE" --format '{{index .RepoDigests 0}}')
+          docker tag "$IMAGE" "$REPOSITORY:latest"
+          docker push "$REPOSITORY:latest"
+          echo "digest=${reference#*@}" >> "$GITHUB_OUTPUT"
+
+      - name: Record published image
+        env:
+          IMAGE: ${{ steps.image.outputs.repository }}
+          VERSION: ${{ steps.image.outputs.version }}
+          DIGEST: ${{ steps.publish.outputs.digest }}
+        run: |
+          {
+            printf '### Published image\n\n'
+            printf -- '- Tag: `%s:%s`\n' "$IMAGE" "$VERSION"
+            printf -- '- Rolling tag: `%s:latest`\n' "$IMAGE"
+            printf -- '- Digest: `%s@%s`\n' "$IMAGE" "$DIGEST"
+            printf -- '- Commit: `%s`\n' "$GITHUB_SHA"
+          } >> "$GITHUB_STEP_SUMMARY"

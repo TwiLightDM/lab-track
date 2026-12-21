@@ -61,8 +61,8 @@ export function setup() {
     if (response.status !== 200) {
         throw new Error(`Equipment preflight returned HTTP ${response.status}.`);
     }
-    const equipment = response.json();
-    if (!Array.isArray(equipment) || equipment.length !== expectedEquipmentCount) {
+    const { items: equipment, total } = response.json();
+    if (!Array.isArray(equipment) || equipment.length !== expectedEquipmentCount || total !== expectedEquipmentCount) {
         throw new Error(`Equipment preflight expected ${expectedEquipmentCount} records.`);
     }
 }

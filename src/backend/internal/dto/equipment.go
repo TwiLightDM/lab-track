@@ -33,3 +33,8 @@ type EquipmentResponse struct {
 	LocationId      int    `json:"location_id"`
 	ImageURL        string `json:"image_url,omitempty"`
 }
+
+type EquipmentListResponse struct {
+	Items []EquipmentResponse `json:"items"`
+	Total int                 `json:"total"`
+}

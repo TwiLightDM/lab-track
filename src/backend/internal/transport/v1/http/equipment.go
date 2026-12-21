@@ -28,7 +28,7 @@ type equipmentService interface {
 		categoryId, locationId int,
 		photo *entity.EquipmentPhoto,
 	) (*entity.Equipment, error)
-	GetAllEquipment(ctx context.Context, filter entity.EquipmentFilter) ([]entity.Equipment, error)
+	GetAllEquipment(ctx context.Context, filter entity.EquipmentFilter) ([]entity.Equipment, int64, error)
 	GetEquipmentById(ctx context.Context, id int) (*entity.Equipment, error)
 	PatchEquipment(
 		ctx context.Context,
@@ -58,12 +58,14 @@ func NewEquipmentHandler(service equipmentService, validator validatorService) *
 // @Param        request  formData  dto.EquipmentRequest  true   "Данные нового оборудования"
 // @Param        image    formData  file                  false  "Фото до 5 МиБ"
 // @Success      201  {object}  dto.EquipmentResponse
-// @Failure      400  {object}  dto.ErrorResponse
-// @Failure      401  {object}  dto.ErrorResponse
-// @Failure      409  {object}  dto.ErrorResponse
-// @Failure      413  {object}  dto.ErrorResponse
-// @Failure      500  {object}  dto.ErrorResponse
-// @Failure      503  {object}  dto.ErrorResponse
+// @Failure      400  {object}  dto.ErrorResponse "Некорректные данные запроса"
+// @Failure      401  {object}  dto.ErrorResponse "Отсутствует действительный токен авторизации"
+// @Failure      408  {object}  dto.ErrorResponse "Контекст запроса отменён"
+// @Failure      409  {object}  dto.ErrorResponse "Нарушено ограничение уникальности или отсутствует указанная категория либо локация"
+// @Failure      413  {object}  dto.ErrorResponse "Размер фото превышает 5 МБ"
+// @Failure      500  {object}  dto.ErrorResponse "Внутренняя ошибка сервера"
+// @Failure      503  {object}  dto.ErrorResponse "Хранилище фотографий недоступно"
+// @Failure      504  {object}  dto.ErrorResponse "Истекло время выполнения запроса"
 // @Security     BearerAuth
 // @Router       /equipments [post]
 func (h *EquipmentHandler) CreateEquipment(c echo.Context) error {
@@ -103,11 +105,14 @@ func (h *EquipmentHandler) CreateEquipment(c echo.Context) error {
 // @Param        state             query  string  false  "Состояние оборудования (точное совпадение)"
 // @Param        location_id       query  int     false  "ID помещения"
 // @Param        page              query  int     false  "Номер страницы" default(1)
-// @Param        limit             query  int     false  "Размер страницы" default(18)
-// @Success      200  {array}   dto.EquipmentResponse
-// @Failure      400  {object}  dto.ErrorResponse
-// @Failure      401  {object}  dto.ErrorResponse
-// @Failure      500  {object}  dto.ErrorResponse
+// @Param        limit             query  int     false  "Размер страницы" default(20)
+// @Success      200  {object}  dto.EquipmentListResponse
+// @Failure      400  {object}  dto.ErrorResponse "Некорректные данные запроса"
+// @Failure      401  {object}  dto.ErrorResponse "Отсутствует действительный токен авторизации"
+// @Failure      408  {object}  dto.ErrorResponse "Контекст запроса отменён"
+// @Failure      500  {object}  dto.ErrorResponse "Внутренняя ошибка сервера"
+// @Failure      503  {object}  dto.ErrorResponse "Хранилище фотографий недоступно"
+// @Failure      504  {object}  dto.ErrorResponse "Истекло время выполнения запроса"
 // @Security     BearerAuth
 // @Router       /equipments [get]
 func (h *EquipmentHandler) GetAllEquipment(c echo.Context) error {
@@ -127,7 +132,7 @@ func (h *EquipmentHandler) GetAllEquipment(c echo.Context) error {
 		filter.LocationId = locationId
 	}
 
-	items, err := h.service.GetAllEquipment(c.Request().Context(), filter)
+	items, total, err := h.service.GetAllEquipment(c.Request().Context(), filter)
 	if err != nil {
 		return h.validator.ValidateError(c, err)
 	}
@@ -135,7 +140,7 @@ func (h *EquipmentHandler) GetAllEquipment(c echo.Context) error {
 	for _, item := range items {
 		response = append(response, equipmentResponse(c, item))
 	}
-	return c.JSON(http.StatusOK, response)
+	return c.JSON(http.StatusOK, dto.EquipmentListResponse{Items: response, Total: int(total)})
 }
 
 // GetEquipmentById
@@ -144,10 +149,13 @@ func (h *EquipmentHandler) GetAllEquipment(c echo.Context) error {
 // @Produce      json
 // @Param        id   path      int  true  "ID оборудования"
 // @Success      200  {object}  dto.EquipmentResponse
-// @Failure      400  {object}  dto.ErrorResponse
-// @Failure      401  {object}  dto.ErrorResponse
-// @Failure      404  {object}  dto.ErrorResponse
-// @Failure      500  {object}  dto.ErrorResponse
+// @Failure      400  {object}  dto.ErrorResponse "Некорректные данные запроса"
+// @Failure      401  {object}  dto.ErrorResponse "Отсутствует действительный токен авторизации"
+// @Failure      404  {object}  dto.ErrorResponse "Оборудование не найдено"
+// @Failure      408  {object}  dto.ErrorResponse "Контекст запроса отменён"
+// @Failure      500  {object}  dto.ErrorResponse "Внутренняя ошибка сервера"
+// @Failure      503  {object}  dto.ErrorResponse "Хранилище фотографий недоступно"
+// @Failure      504  {object}  dto.ErrorResponse "Истекло время выполнения запроса"
 // @Security     BearerAuth
 // @Router       /equipments/{id} [get]
 func (h *EquipmentHandler) GetEquipmentById(c echo.Context) error {
@@ -173,13 +181,15 @@ func (h *EquipmentHandler) GetEquipmentById(c echo.Context) error {
 // @Param        request  formData  dto.EquipmentPatchRequest  false  "Поля для обновления"
 // @Param        image    formData  file                       false  "Новое фото до 5 МиБ"
 // @Success      200  {object}  dto.EquipmentResponse
-// @Failure      400  {object}  dto.ErrorResponse
-// @Failure      401  {object}  dto.ErrorResponse
-// @Failure      404  {object}  dto.ErrorResponse
-// @Failure      409  {object}  dto.ErrorResponse
-// @Failure      413  {object}  dto.ErrorResponse
-// @Failure      500  {object}  dto.ErrorResponse
-// @Failure      503  {object}  dto.ErrorResponse
+// @Failure      400  {object}  dto.ErrorResponse "Некорректные данные запроса"
+// @Failure      401  {object}  dto.ErrorResponse "Отсутствует действительный токен авторизации"
+// @Failure      404  {object}  dto.ErrorResponse "Оборудование не найдено"
+// @Failure      408  {object}  dto.ErrorResponse "Контекст запроса отменён"
+// @Failure      409  {object}  dto.ErrorResponse "Нарушено ограничение уникальности или отсутствует указанная категория либо локация"
+// @Failure      413  {object}  dto.ErrorResponse "Размер фото превышает 5 МБ"
+// @Failure      500  {object}  dto.ErrorResponse "Внутренняя ошибка сервера"
+// @Failure      503  {object}  dto.ErrorResponse "Хранилище фотографий недоступно"
+// @Failure      504  {object}  dto.ErrorResponse "Истекло время выполнения запроса"
 // @Security     BearerAuth
 // @Router       /equipments/{id} [patch]
 func (h *EquipmentHandler) PatchEquipment(c echo.Context) error {
@@ -218,10 +228,12 @@ func (h *EquipmentHandler) PatchEquipment(c echo.Context) error {
 // @Tags         equipments
 // @Param        id   path  int  true  "ID оборудования"
 // @Success      204  "Оборудование удалено"
-// @Failure      400  {object}  dto.ErrorResponse
-// @Failure      401  {object}  dto.ErrorResponse
-// @Failure      404  {object}  dto.ErrorResponse
-// @Failure      500  {object}  dto.ErrorResponse
+// @Failure      400  {object}  dto.ErrorResponse "Некорректные данные запроса"
+// @Failure      401  {object}  dto.ErrorResponse "Отсутствует действительный токен авторизации"
+// @Failure      404  {object}  dto.ErrorResponse "Оборудование не найдено"
+// @Failure      408  {object}  dto.ErrorResponse "Контекст запроса отменён"
+// @Failure      500  {object}  dto.ErrorResponse "Внутренняя ошибка сервера"
+// @Failure      504  {object}  dto.ErrorResponse "Истекло время выполнения запроса"
 // @Security     BearerAuth
 // @Router       /equipments/{id} [delete]
 func (h *EquipmentHandler) DeleteEquipment(c echo.Context) error {
