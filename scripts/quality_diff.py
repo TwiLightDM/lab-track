@@ -124,9 +124,14 @@ def check_duplication(changed, duplicates):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base", required=True, help="Target branch SHA for PR comparison")
+    parser.add_argument("--duplication-only", action="store_true", help="Skip checking coverage reports")
     args = parser.parse_args()
     base = git("merge-base", args.base, "HEAD").strip()
     changed = new_lines(base)
+    if args.duplication_only:
+        return int(not check_duplication(
+            changed, duplicate_lines(ROOT / "out/quality/jscpd-report.json")
+        ))
     coverage_checks = [
         check_coverage("Go", changed["Go"], go_coverage(ROOT / "src/backend/coverage.out")),
         check_coverage("TypeScript", changed["TypeScript"],

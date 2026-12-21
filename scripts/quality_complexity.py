@@ -7,8 +7,6 @@ import statistics
 import subprocess
 import sys
 
-import lizard
-
 
 ROOT = Path(__file__).resolve().parents[1]
 LIMIT = 10
@@ -47,6 +45,8 @@ def changed_ranges(base, filename, include_deletions=True):
 
 
 def main():
+    import lizard
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base", help="Target branch SHA for PR comparison")
     args = parser.parse_args()
