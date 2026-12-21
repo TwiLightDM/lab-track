@@ -7,6 +7,7 @@ import type { IEquipmentResponse } from "@/entities/equipment";
 const mocks = vi.hoisted(() => ({
   useUpdateEquipment: vi.fn(),
   mutate: vi.fn(),
+  reset: vi.fn(),
   useGetLocations: vi.fn(),
   useGetEquipmentCategories: vi.fn(),
 }));
@@ -110,6 +111,7 @@ describe("UpdateEquipmentForm", () => {
 
     mocks.useUpdateEquipment.mockReturnValue({
       mutate: mocks.mutate,
+      reset: mocks.reset,
       isPending: false,
       isError: false,
     });
@@ -381,6 +383,7 @@ describe("UpdateEquipmentForm", () => {
   it("показывает ошибку при неудачном обновлении оборудования", () => {
     mocks.useUpdateEquipment.mockReturnValue({
       mutate: mocks.mutate,
+      reset: mocks.reset,
       isPending: false,
       isError: true,
     });
@@ -388,13 +391,14 @@ describe("UpdateEquipmentForm", () => {
     render(<UpdateEquipmentForm equipment={equipment} onClose={vi.fn()} />);
 
     expect(
-      screen.getByText("Не удалось сохранить изменения. Попробуйте ещё раз."),
+      screen.getByText("Произошла ошибка. Попробуйте ещё раз."),
     ).toBeInTheDocument();
   });
 
   it("блокирует кнопки во время обновления оборудования", () => {
     mocks.useUpdateEquipment.mockReturnValue({
       mutate: mocks.mutate,
+      reset: mocks.reset,
       isPending: true,
       isError: false,
     });

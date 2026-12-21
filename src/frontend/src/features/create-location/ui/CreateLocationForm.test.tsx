@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 
 const mocks = vi.hoisted(() => ({
   mutate: vi.fn(),
+  reset: vi.fn(),
   useCreateLocation: vi.fn(),
 }));
 
@@ -30,6 +31,7 @@ describe("CreateLocationForm", () => {
 
     mocks.useCreateLocation.mockReturnValue({
       mutate: mocks.mutate,
+      reset: mocks.reset,
       isPending: false,
       isError: false,
     });
@@ -172,6 +174,7 @@ describe("CreateLocationForm", () => {
   it("показывает ошибку при неудачном создании локации", () => {
     mocks.useCreateLocation.mockReturnValue({
       mutate: mocks.mutate,
+      reset: mocks.reset,
       isPending: false,
       isError: true,
     });
@@ -179,13 +182,14 @@ describe("CreateLocationForm", () => {
     render(<CreateLocationForm onClose={onClose} />);
 
     expect(
-      screen.getByText("Не удалось создать локацию. Попробуйте еще раз."),
+      screen.getByText("Произошла ошибка. Попробуйте ещё раз."),
     ).toBeInTheDocument();
   });
 
   it("блокирует кнопки во время создания локации", () => {
     mocks.useCreateLocation.mockReturnValue({
       mutate: mocks.mutate,
+      reset: mocks.reset,
       isPending: true,
       isError: false,
     });
