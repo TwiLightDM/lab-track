@@ -28,7 +28,7 @@ type equipmentService interface {
 		categoryId, locationId int,
 		photo *entity.EquipmentPhoto,
 	) (*entity.Equipment, error)
-	GetAllEquipment(ctx context.Context, filter entity.EquipmentFilter) ([]entity.Equipment, error)
+	GetAllEquipment(ctx context.Context, filter entity.EquipmentFilter) ([]entity.Equipment, int64, error)
 	GetEquipmentById(ctx context.Context, id int) (*entity.Equipment, error)
 	PatchEquipment(
 		ctx context.Context,
@@ -106,7 +106,7 @@ func (h *EquipmentHandler) CreateEquipment(c echo.Context) error {
 // @Param        location_id       query  int     false  "ID помещения"
 // @Param        page              query  int     false  "Номер страницы" default(1)
 // @Param        limit             query  int     false  "Размер страницы" default(20)
-// @Success      200  {array}   dto.EquipmentResponse
+// @Success      200  {object}  dto.EquipmentListResponse
 // @Failure      400  {object}  dto.ErrorResponse "Некорректные данные запроса"
 // @Failure      401  {object}  dto.ErrorResponse "Отсутствует действительный токен авторизации"
 // @Failure      408  {object}  dto.ErrorResponse "Контекст запроса отменён"
@@ -132,7 +132,7 @@ func (h *EquipmentHandler) GetAllEquipment(c echo.Context) error {
 		filter.LocationId = locationId
 	}
 
-	items, err := h.service.GetAllEquipment(c.Request().Context(), filter)
+	items, total, err := h.service.GetAllEquipment(c.Request().Context(), filter)
 	if err != nil {
 		return h.validator.ValidateError(c, err)
 	}
@@ -140,7 +140,7 @@ func (h *EquipmentHandler) GetAllEquipment(c echo.Context) error {
 	for _, item := range items {
 		response = append(response, equipmentResponse(c, item))
 	}
-	return c.JSON(http.StatusOK, response)
+	return c.JSON(http.StatusOK, dto.EquipmentListResponse{Items: response, Total: int(total)})
 }
 
 // GetEquipmentById

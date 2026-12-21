@@ -126,9 +126,14 @@ func TestEquipmentRepository_GetAllEquipment(t *testing.T) {
 			if filter.Page == 0 {
 				filter.Page, filter.Limit = 1, 10
 			}
-			items, err := repo.GetAllEquipment(ctx, filter)
+			items, total, err := repo.GetAllEquipment(ctx, filter)
 			require.NoError(t, err)
 			require.Len(t, items, tt.expected)
+			expectedTotal := tt.expected
+			if tt.filter.Page > 1 {
+				expectedTotal = tt.count - tt.removed
+			}
+			require.Equal(t, int64(expectedTotal), total)
 			if tt.expectedInventory != "" {
 				require.Equal(t, tt.expectedInventory, items[0].InventoryNumber)
 			}
@@ -325,7 +330,7 @@ func TestEquipmentPhotoUpload(t *testing.T) {
 	_, err := equipmentService.CreateEquipment(ctx, "Microscope", "", "idle", "", 1, 1, photo)
 	require.ErrorIs(t, err, errs.ErrEquipmentStorageUnavailable)
 	filter := entity.EquipmentFilter{Page: 1, Limit: 10}
-	items, err := repo.GetAllEquipment(ctx, filter)
+	items, _, err := repo.GetAllEquipment(ctx, filter)
 	require.NoError(t, err)
 	require.Empty(t, items)
 
@@ -334,7 +339,7 @@ func TestEquipmentPhotoUpload(t *testing.T) {
 	_, err = equipmentService.CreateEquipment(ctx, "Microscope", "", "idle", "", 1, 1, photo)
 	require.ErrorIs(t, err, insertError)
 	require.Equal(t, []string{storage.key}, storage.removed)
-	items, err = repo.GetAllEquipment(ctx, filter)
+	items, _, err = repo.GetAllEquipment(ctx, filter)
 	require.NoError(t, err)
 	require.Empty(t, items)
 

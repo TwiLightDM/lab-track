@@ -36,7 +36,7 @@ func (r *EquipmentRepository) CreateEquipment(ctx context.Context, equipment *en
 	return nil
 }
 
-func (r *EquipmentRepository) GetAllEquipment(ctx context.Context, filter entity.EquipmentFilter) ([]entity.Equipment, error) {
+func (r *EquipmentRepository) GetAllEquipment(ctx context.Context, filter entity.EquipmentFilter) ([]entity.Equipment, int64, error) {
 	var equipment []entity.Equipment
 	query := r.db.WithContext(ctx).Select(
 		"id", "name", "inventory_number", "serial_number", "state",
@@ -56,14 +56,24 @@ func (r *EquipmentRepository) GetAllEquipment(ctx context.Context, filter entity
 	if filter.State != "" {
 		query = query.Where("state = ?", filter.State)
 	}
+
+	var total int64
+	if err := query.
+		Session(&gorm.Session{}).
+		Model(&entity.Equipment{}).
+		Count(&total).
+		Error; err != nil {
+		return nil, 0, checkGORMError(err)
+	}
+
 	if err := query.Order("id ASC").
 		Limit(filter.Limit).
 		Offset((filter.Page - 1) * filter.Limit).
 		Find(&equipment).Error; err != nil {
-		return nil, checkGORMError(err)
+		return nil, 0, checkGORMError(err)
 	}
 
-	return equipment, nil
+	return equipment, total, nil
 }
 
 func (r *EquipmentRepository) GetEquipmentById(ctx context.Context, id int) (*entity.Equipment, error) {

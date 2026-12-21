@@ -417,10 +417,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "type": "array",
-                            "items": {
-                                "$ref": "#/definitions/dto.EquipmentResponse"
-                            }
+                            "$ref": "#/definitions/dto.EquipmentListResponse"
                         }
                     },
                     "400": {
@@ -1782,6 +1779,20 @@ const docTemplate = `{
                 },
                 "name": {
                     "type": "string"
+                }
+            }
+        },
+        "dto.EquipmentListResponse": {
+            "type": "object",
+            "properties": {
+                "items": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/dto.EquipmentResponse"
+                    }
+                },
+                "total": {
+                    "type": "integer"
                 }
             }
         },

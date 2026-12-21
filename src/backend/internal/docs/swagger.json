@@ -410,10 +410,7 @@
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "type": "array",
-                            "items": {
-                                "$ref": "#/definitions/dto.EquipmentResponse"
-                            }
+                            "$ref": "#/definitions/dto.EquipmentListResponse"
                         }
                     },
                     "400": {
@@ -1775,6 +1772,20 @@
                 },
                 "name": {
                     "type": "string"
+                }
+            }
+        },
+        "dto.EquipmentListResponse": {
+            "type": "object",
+            "properties": {
+                "items": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/dto.EquipmentResponse"
+                    }
+                },
+                "total": {
+                    "type": "integer"
                 }
             }
         },

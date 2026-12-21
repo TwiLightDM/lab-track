@@ -19,6 +19,15 @@ definitions:
       name:
         type: string
     type: object
+  dto.EquipmentListResponse:
+    properties:
+      items:
+        items:
+          $ref: '#/definitions/dto.EquipmentResponse'
+        type: array
+      total:
+        type: integer
+    type: object
   dto.EquipmentResponse:
     properties:
       category_id:
@@ -458,9 +467,7 @@ paths:
         "200":
           description: OK
           schema:
-            items:
-              $ref: '#/definitions/dto.EquipmentResponse'
-            type: array
+            $ref: '#/definitions/dto.EquipmentListResponse'
         "400":
           description: Некорректные данные запроса
           schema:
