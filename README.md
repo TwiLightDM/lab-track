@@ -34,3 +34,4 @@ docker run --pull=always -d --name lab-track \
 |------------------------|-------------------------------------------|---------------------------------------------------------------------|
 | Лабораторная работа №1 | [`docs/01-planning`](./docs/01-planning/) | [`lab1`](https://github.com/TwiLightDM/lab-track/releases/tag/lab1) |
 | Лабораторная работа №2 | [`docs/02-pipeline`](./docs/02-pipeline/) | [`lab2`](https://github.com/TwiLightDM/lab-track/releases/tag/lab2) |
+| Лабораторная работа №3 | [`docs/03-quality`](./docs/03-quality/) | [`lab3`](https://github.com/TwiLightDM/lab-track/releases/tag/lab3) |
