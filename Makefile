@@ -47,3 +47,10 @@ quality-duplicates:
 
 quality-complexity:
 	python scripts/quality_complexity.py $(if $(strip $(BASE)),--base "$(BASE)")
+
+container:
+	docker run --pull=always -d --name lab-track \
+		-p 127.0.0.1:8081:8081 -p 127.0.0.1:9000:9000 \
+		-v lab-track-postgres:/var/lib/postgresql \
+		-v lab-track-minio:/data/minio \
+		ghcr.io/twilightdm/lab-track:latest
