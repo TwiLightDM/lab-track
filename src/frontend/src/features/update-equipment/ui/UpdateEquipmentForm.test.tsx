@@ -7,20 +7,19 @@ import type { IEquipmentResponse } from "@/entities/equipment";
 const mocks = vi.hoisted(() => ({
   useUpdateEquipment: vi.fn(),
   mutate: vi.fn(),
+  reset: vi.fn(),
   useGetLocations: vi.fn(),
   useGetEquipmentCategories: vi.fn(),
 }));
 
-vi.mock("@/entities/equipment", () => ({
-  useUpdateEquipment: mocks.useUpdateEquipment,
-  EQUIPMENT_STATE_LABELS: {
-    idle: "Свободно",
-    in_use: "Используется",
-    maintenance_required: "Требуется обслуживание",
-    in_repair: "В ремонте",
-    written_off: "Списано",
-  },
-}));
+vi.mock("@/entities/equipment", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/entities/equipment")>();
+
+  return {
+    ...actual,
+    useUpdateEquipment: mocks.useUpdateEquipment,
+  };
+});
 
 vi.mock("@/entities/location", () => ({
   useGetLocations: mocks.useGetLocations,
@@ -112,6 +111,7 @@ describe("UpdateEquipmentForm", () => {
 
     mocks.useUpdateEquipment.mockReturnValue({
       mutate: mocks.mutate,
+      reset: mocks.reset,
       isPending: false,
       isError: false,
     });
@@ -144,13 +144,17 @@ describe("UpdateEquipmentForm", () => {
 
     expect(screen.getByText("Компьютеры")).toBeInTheDocument();
     expect(screen.getByText("Принтеры")).toBeInTheDocument();
-    expect(screen.getByText("ул. Ленина, каб. 101")).toBeInTheDocument();
+    expect(
+      screen.getByRole("option", { name: "ул. Ленина, каб. 101" }),
+    ).toBeInTheDocument();
   });
 
   it("не отображает неактивные кабинеты", () => {
     render(<UpdateEquipmentForm equipment={equipment} onClose={vi.fn()} />);
 
-    expect(screen.queryByText("ул. Мира, каб. 205")).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("option", { name: "ул. Мира, каб. 205" }),
+    ).not.toBeInTheDocument();
   });
 
   it("отображает состояние оборудования", () => {
@@ -160,7 +164,9 @@ describe("UpdateEquipmentForm", () => {
       "idle",
     );
 
-    expect(screen.getByText("Свободно")).toBeInTheDocument();
+    expect(
+      screen.getByRole("option", { name: "Свободно" }),
+    ).toBeInTheDocument();
   });
 
   it("показывает сообщение о сохранении текущей фотографии", () => {
@@ -284,8 +290,8 @@ describe("UpdateEquipmentForm", () => {
       type: "image/png",
     });
 
-    const fileInput = document.querySelector(
-      'input[type="file"]',
+    const fileInput = screen.getByLabelText(
+      "Фотография оборудования",
     ) as HTMLInputElement;
 
     fireEvent.change(fileInput, {
@@ -310,8 +316,8 @@ describe("UpdateEquipmentForm", () => {
       type: "image/png",
     });
 
-    const fileInput = document.querySelector(
-      'input[type="file"]',
+    const fileInput = screen.getByLabelText(
+      "Фотография оборудования",
     ) as HTMLInputElement;
 
     fireEvent.change(fileInput, {
@@ -377,6 +383,7 @@ describe("UpdateEquipmentForm", () => {
   it("показывает ошибку при неудачном обновлении оборудования", () => {
     mocks.useUpdateEquipment.mockReturnValue({
       mutate: mocks.mutate,
+      reset: mocks.reset,
       isPending: false,
       isError: true,
     });
@@ -384,13 +391,14 @@ describe("UpdateEquipmentForm", () => {
     render(<UpdateEquipmentForm equipment={equipment} onClose={vi.fn()} />);
 
     expect(
-      screen.getByText("Не удалось сохранить изменения. Попробуйте ещё раз."),
+      screen.getByText("Произошла ошибка. Попробуйте ещё раз."),
     ).toBeInTheDocument();
   });
 
   it("блокирует кнопки во время обновления оборудования", () => {
     mocks.useUpdateEquipment.mockReturnValue({
       mutate: mocks.mutate,
+      reset: mocks.reset,
       isPending: true,
       isError: false,
     });

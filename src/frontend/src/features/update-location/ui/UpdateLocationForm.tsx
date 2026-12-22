@@ -1,6 +1,11 @@
 import { useState, type FormEvent } from "react";
 
-import { type ILocationResponse, useUpdateLocation } from "@/entities/location";
+import {
+  type ILocationResponse,
+  useUpdateLocation,
+  LocationFormFields,
+} from "@/entities/location";
+import { getApiErrorMessage } from "@/shared/api/errors/getApiErrorMessage";
 import { Modal } from "@/shared/ui/Modal";
 
 import "./UpdateLocationForm.sass";
@@ -19,6 +24,21 @@ export const UpdateLocationForm = ({
   const [isActive, setIsActive] = useState(location.is_active);
 
   const updateLocation = useUpdateLocation();
+
+  const handleAddressChange = (value: string) => {
+    setAddress(value);
+    updateLocation.reset();
+  };
+
+  const handleRoomChange = (value: string) => {
+    setRoom(value);
+    updateLocation.reset();
+  };
+
+  const handleIsActiveChange = (value: boolean) => {
+    setIsActive(value);
+    updateLocation.reset();
+  };
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -47,44 +67,19 @@ export const UpdateLocationForm = ({
       <form className="UpdateLocationForm" onSubmit={handleSubmit}>
         <h2 className="Modal__Title">Редактирование локации</h2>
 
-        <div className="UpdateLocationForm__Fields">
-          <label className="UpdateLocationForm__Field">
-            <span>Адрес</span>
-            <input
-              type="text"
-              value={address}
-              onChange={(event) => setAddress(event.target.value)}
-              placeholder="Введите адрес"
-              required
-            />
-          </label>
-
-          <label className="UpdateLocationForm__Field">
-            <span>Номер кабинета</span>
-            <input
-              type="number"
-              min="0"
-              step="1"
-              value={room}
-              onChange={(event) => setRoom(event.target.value)}
-              placeholder="Введите номер кабинета"
-              required
-            />
-          </label>
-
-          <label className="UpdateLocationForm__Checkbox">
-            <input
-              type="checkbox"
-              checked={isActive}
-              onChange={(event) => setIsActive(event.target.checked)}
-            />
-            <span>Локация активна</span>
-          </label>
-        </div>
+        <LocationFormFields
+          className="UpdateLocationForm"
+          address={address}
+          room={room}
+          isActive={isActive}
+          onAddressChange={handleAddressChange}
+          onRoomChange={handleRoomChange}
+          onIsActiveChange={handleIsActiveChange}
+        />
 
         {updateLocation.isError && (
           <p className="UpdateLocationForm__Error">
-            Не удалось обновить локацию. Попробуйте еще раз.
+            {getApiErrorMessage(updateLocation.error)}
           </p>
         )}
 

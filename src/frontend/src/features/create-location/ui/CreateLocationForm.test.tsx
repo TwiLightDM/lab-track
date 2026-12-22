@@ -1,20 +1,27 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-
-import { CreateLocationForm } from "./CreateLocationForm";
+import type { ReactNode } from "react";
 
 const mocks = vi.hoisted(() => ({
   mutate: vi.fn(),
+  reset: vi.fn(),
   useCreateLocation: vi.fn(),
 }));
 
-vi.mock("@/entities/location", () => ({
-  useCreateLocation: mocks.useCreateLocation,
-}));
+vi.mock("@/entities/location", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/entities/location")>();
+
+  return {
+    ...actual,
+    useCreateLocation: mocks.useCreateLocation,
+  };
+});
 
 vi.mock("@/shared/ui/Modal", () => ({
-  Modal: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+  Modal: ({ children }: { children: ReactNode }) => <div>{children}</div>,
 }));
+
+import { CreateLocationForm } from "./CreateLocationForm";
 
 describe("CreateLocationForm", () => {
   const onClose = vi.fn();
@@ -24,6 +31,7 @@ describe("CreateLocationForm", () => {
 
     mocks.useCreateLocation.mockReturnValue({
       mutate: mocks.mutate,
+      reset: mocks.reset,
       isPending: false,
       isError: false,
     });
@@ -43,7 +51,6 @@ describe("CreateLocationForm", () => {
     expect(screen.getByLabelText("Локация активна")).toBeInTheDocument();
 
     expect(screen.getByRole("button", { name: "Создать" })).toBeInTheDocument();
-
     expect(screen.getByRole("button", { name: "Отмена" })).toBeInTheDocument();
   });
 
@@ -167,6 +174,7 @@ describe("CreateLocationForm", () => {
   it("показывает ошибку при неудачном создании локации", () => {
     mocks.useCreateLocation.mockReturnValue({
       mutate: mocks.mutate,
+      reset: mocks.reset,
       isPending: false,
       isError: true,
     });
@@ -174,13 +182,14 @@ describe("CreateLocationForm", () => {
     render(<CreateLocationForm onClose={onClose} />);
 
     expect(
-      screen.getByText("Не удалось создать локацию. Попробуйте еще раз."),
+      screen.getByText("Произошла ошибка. Попробуйте ещё раз."),
     ).toBeInTheDocument();
   });
 
   it("блокирует кнопки во время создания локации", () => {
     mocks.useCreateLocation.mockReturnValue({
       mutate: mocks.mutate,
+      reset: mocks.reset,
       isPending: true,
       isError: false,
     });
@@ -188,7 +197,6 @@ describe("CreateLocationForm", () => {
     render(<CreateLocationForm onClose={onClose} />);
 
     expect(screen.getByRole("button", { name: "Создание..." })).toBeDisabled();
-
     expect(screen.getByRole("button", { name: "Отмена" })).toBeDisabled();
   });
 

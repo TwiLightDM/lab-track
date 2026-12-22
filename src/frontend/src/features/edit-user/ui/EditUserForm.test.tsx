@@ -8,18 +8,18 @@ import type { IUser } from "@/entities/user";
 
 const mocks = vi.hoisted(() => ({
   mutate: vi.fn(),
+  reset: vi.fn(),
   useUpdateUser: vi.fn(),
 }));
 
-vi.mock("@/entities/user", () => ({
-  useUpdateUser: mocks.useUpdateUser,
-  USER_ROLE_LABELS: {
-    admin: "Администратор",
-    lab_assistant: "Лаборант",
-    lab_manager: "Заведующий лабораторией",
-    repairman: "Ремонтник",
-  },
-}));
+vi.mock("@/entities/user", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/entities/user")>();
+
+  return {
+    ...actual,
+    useUpdateUser: mocks.useUpdateUser,
+  };
+});
 
 vi.mock("@/shared/ui/Modal", () => ({
   Modal: ({ children }: { children: ReactNode }) => <div>{children}</div>,
@@ -66,6 +66,7 @@ describe("EditUserForm", () => {
 
     mocks.useUpdateUser.mockReturnValue({
       mutate: mocks.mutate,
+      reset: mocks.reset,
       isPending: false,
       isError: false,
     });
@@ -108,10 +109,10 @@ describe("EditUserForm", () => {
     render(<EditUserForm user={user} onClose={onClose} />);
 
     fireEvent.change(screen.getByLabelText("Роль"), {
-      target: { value: "admin" },
+      target: { value: "lab_manager" },
     });
 
-    expect(screen.getByLabelText("Роль")).toHaveValue("admin");
+    expect(screen.getByLabelText("Роль")).toHaveValue("lab_manager");
   });
 
   it("отправляет только изменённые данные пользователя", () => {
@@ -149,7 +150,7 @@ describe("EditUserForm", () => {
     });
 
     fireEvent.change(screen.getByLabelText("Роль"), {
-      target: { value: "admin" },
+      target: { value: "lab_manager" },
     });
 
     fireEvent.click(screen.getByRole("button", { name: "Сохранить" }));
@@ -160,7 +161,7 @@ describe("EditUserForm", () => {
         data: {
           name: "Пётр",
           email: "petr@example.com",
-          role: "admin",
+          role: "lab_manager",
         },
       },
       {
@@ -228,7 +229,6 @@ describe("EditUserForm", () => {
     );
 
     fireEvent.click(screen.getByRole("button", { name: "Показать пароль" }));
-
     fireEvent.click(screen.getByRole("button", { name: "Скрыть пароль" }));
 
     expect(passwordInput).toHaveAttribute("type", "password");
@@ -237,6 +237,7 @@ describe("EditUserForm", () => {
   it("показывает ошибку при неудачном сохранении", () => {
     mocks.useUpdateUser.mockReturnValue({
       mutate: mocks.mutate,
+      reset: mocks.reset,
       isPending: false,
       isError: true,
     });
@@ -244,13 +245,14 @@ describe("EditUserForm", () => {
     render(<EditUserForm user={user} onClose={onClose} />);
 
     expect(
-      screen.getByText("Не удалось сохранить изменения. Попробуйте ещё раз."),
+      screen.getByText("Произошла ошибка. Попробуйте ещё раз."),
     ).toBeInTheDocument();
   });
 
   it("блокирует кнопки во время сохранения", () => {
     mocks.useUpdateUser.mockReturnValue({
       mutate: mocks.mutate,
+      reset: mocks.reset,
       isPending: true,
       isError: false,
     });

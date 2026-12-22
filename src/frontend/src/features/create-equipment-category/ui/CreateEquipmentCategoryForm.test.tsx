@@ -5,12 +5,19 @@ import { CreateEquipmentCategoryForm } from "./CreateEquipmentCategoryForm";
 
 const mocks = vi.hoisted(() => ({
   mutate: vi.fn(),
+  reset: vi.fn(),
   useCreateEquipmentCategory: vi.fn(),
 }));
 
-vi.mock("@/entities/equipment-category", () => ({
-  useCreateEquipmentCategory: mocks.useCreateEquipmentCategory,
-}));
+vi.mock("@/entities/equipment-category", async (importOriginal) => {
+  const actual =
+    await importOriginal<typeof import("@/entities/equipment-category")>();
+
+  return {
+    ...actual,
+    useCreateEquipmentCategory: mocks.useCreateEquipmentCategory,
+  };
+});
 
 vi.mock("@/shared/ui/Modal", () => ({
   Modal: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
@@ -24,6 +31,7 @@ describe("CreateEquipmentCategoryForm", () => {
 
     mocks.useCreateEquipmentCategory.mockReturnValue({
       mutate: mocks.mutate,
+      reset: mocks.reset,
       isPending: false,
       isError: false,
     });
@@ -154,7 +162,7 @@ describe("CreateEquipmentCategoryForm", () => {
     render(<CreateEquipmentCategoryForm onClose={onClose} />);
 
     expect(
-      screen.getByText("Не удалось создать категорию. Попробуйте еще раз."),
+      screen.getByText("Произошла ошибка. Попробуйте ещё раз."),
     ).toBeInTheDocument();
   });
 

@@ -1,12 +1,12 @@
 import { Link } from "react-router-dom";
 
-import {
-  EQUIPMENT_STATE_LABELS,
-  type IEquipmentResponse,
-} from "@/entities/equipment";
+import type { IEquipmentResponse } from "@/entities/equipment";
 import { useGetLocations } from "@/entities/location";
 import { useGetEquipmentCategories } from "@/entities/equipment-category";
 import { paths } from "@/app/router/paths";
+
+import { EquipmentCardImage } from "./EquipmentCardImage";
+import { EquipmentCardDetails } from "./EquipmentCardDetails";
 
 import "./EquipmentCard.sass";
 
@@ -29,19 +29,20 @@ export const EquipmentCard = ({ equipment }: EquipmentCardProps) => {
     (category) => category.id === equipment.category_id,
   );
 
+  const locationLabel = location
+    ? `${location.address}, кабинет ${location.room}`
+    : undefined;
+
   return (
     <Link
       to={paths.equipmentDetail.url(equipment.id)}
       className="EquipmentCardLink"
     >
       <article className="EquipmentCard">
-        <div className="EquipmentCard__Image">
-          {equipment.image_url ? (
-            <img src={equipment.image_url} alt={equipment.name} />
-          ) : (
-            <span>Нет фото</span>
-          )}
-        </div>
+        <EquipmentCardImage
+          imageUrl={equipment.image_url}
+          name={equipment.name}
+        />
 
         <div className="EquipmentCard__Content">
           <h3 className="EquipmentCard__Name">{equipment.name}</h3>
@@ -50,33 +51,11 @@ export const EquipmentCard = ({ equipment }: EquipmentCardProps) => {
             {equipment.description || "Описание отсутствует"}
           </p>
 
-          <div className="EquipmentCard__Details">
-            <p>
-              <span>Категория</span>
-              {category?.name ?? "—"}
-            </p>
-
-            <p>
-              <span>Локация</span>
-              {location ? `${location.address}, кабинет ${location.room}` : "—"}
-            </p>
-
-            <p>
-              <span>Инвентарный №</span>
-              {equipment.inventory_number || "—"}
-            </p>
-
-            <p>
-              <span>Серийный №</span>
-              {equipment.serial_number || "—"}
-            </p>
-          </div>
-
-          <span
-            className={`EquipmentCard__State EquipmentCard__State--${equipment.state}`}
-          >
-            {EQUIPMENT_STATE_LABELS[equipment.state]}
-          </span>
+          <EquipmentCardDetails
+            equipment={equipment}
+            categoryName={category?.name}
+            locationLabel={locationLabel}
+          />
         </div>
       </article>
     </Link>

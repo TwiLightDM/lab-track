@@ -5,6 +5,7 @@ import { CreateEquipmentForm } from "./CreateEquipmentForm";
 
 const mocks = vi.hoisted(() => ({
   mutate: vi.fn(),
+  reset: vi.fn(),
   useCreateEquipment: vi.fn(),
   useGetLocations: vi.fn(),
   useGetEquipmentCategories: vi.fn(),
@@ -114,6 +115,7 @@ describe("CreateEquipmentForm", () => {
 
     mocks.useCreateEquipment.mockReturnValue({
       mutate: mocks.mutate,
+      reset: mocks.reset,
       isPending: false,
       isError: false,
     });
@@ -290,6 +292,7 @@ describe("CreateEquipmentForm", () => {
   it("показывает ошибку создания оборудования", () => {
     mocks.useCreateEquipment.mockReturnValue({
       mutate: mocks.mutate,
+      reset: mocks.reset,
       isPending: false,
       isError: true,
     });
@@ -297,13 +300,14 @@ describe("CreateEquipmentForm", () => {
     render(<CreateEquipmentForm onClose={onClose} />);
 
     expect(
-      screen.getByText("Не удалось создать оборудование. Попробуйте ещё раз."),
+      screen.getByText("Произошла ошибка. Попробуйте ещё раз."),
     ).toBeInTheDocument();
   });
 
   it("блокирует кнопки во время создания оборудования", () => {
     mocks.useCreateEquipment.mockReturnValue({
       mutate: mocks.mutate,
+      reset: mocks.reset,
       isPending: true,
       isError: false,
     });

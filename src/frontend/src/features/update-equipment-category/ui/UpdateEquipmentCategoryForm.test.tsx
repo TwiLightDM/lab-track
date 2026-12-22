@@ -8,12 +8,19 @@ import type { IEquipmentCategoryResponse } from "@/entities/equipment-category";
 
 const mocks = vi.hoisted(() => ({
   mutate: vi.fn(),
+  reset: vi.fn(),
   useUpdateEquipmentCategory: vi.fn(),
 }));
 
-vi.mock("@/entities/equipment-category", () => ({
-  useUpdateEquipmentCategory: mocks.useUpdateEquipmentCategory,
-}));
+vi.mock("@/entities/equipment-category", async (importOriginal) => {
+  const actual =
+    await importOriginal<typeof import("@/entities/equipment-category")>();
+
+  return {
+    ...actual,
+    useUpdateEquipmentCategory: mocks.useUpdateEquipmentCategory,
+  };
+});
 
 vi.mock("@/shared/ui/Modal", () => ({
   Modal: ({ children }: { children: ReactNode }) => <div>{children}</div>,
@@ -33,6 +40,7 @@ describe("UpdateEquipmentCategoryForm", () => {
 
     mocks.useUpdateEquipmentCategory.mockReturnValue({
       mutate: mocks.mutate,
+      reset: vi.fn(),
       isPending: false,
       isError: false,
     });
@@ -193,7 +201,7 @@ describe("UpdateEquipmentCategoryForm", () => {
     );
 
     expect(
-      screen.getByText("Не удалось обновить категорию. Попробуйте еще раз."),
+      screen.getByText("Произошла ошибка. Попробуйте ещё раз."),
     ).toBeInTheDocument();
   });
 

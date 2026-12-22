@@ -2,22 +2,28 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ReactNode } from "react";
 
-import { UpdateLocationForm } from "./UpdateLocationForm";
-
 import type { ILocationResponse } from "@/entities/location";
 
 const mocks = vi.hoisted(() => ({
   mutate: vi.fn(),
+  reset: vi.fn(),
   useUpdateLocation: vi.fn(),
 }));
 
-vi.mock("@/entities/location", () => ({
-  useUpdateLocation: mocks.useUpdateLocation,
-}));
+vi.mock("@/entities/location", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/entities/location")>();
+
+  return {
+    ...actual,
+    useUpdateLocation: mocks.useUpdateLocation,
+  };
+});
 
 vi.mock("@/shared/ui/Modal", () => ({
   Modal: ({ children }: { children: ReactNode }) => <div>{children}</div>,
 }));
+
+import { UpdateLocationForm } from "./UpdateLocationForm";
 
 const location = {
   id: 5,
@@ -34,6 +40,7 @@ describe("UpdateLocationForm", () => {
 
     mocks.useUpdateLocation.mockReturnValue({
       mutate: mocks.mutate,
+      reset: mocks.reset,
       isPending: false,
       isError: false,
     });
@@ -166,6 +173,7 @@ describe("UpdateLocationForm", () => {
   it("показывает ошибку при неудачном обновлении локации", () => {
     mocks.useUpdateLocation.mockReturnValue({
       mutate: mocks.mutate,
+      reset: mocks.reset,
       isPending: false,
       isError: true,
     });
@@ -173,13 +181,14 @@ describe("UpdateLocationForm", () => {
     render(<UpdateLocationForm location={location} onClose={onClose} />);
 
     expect(
-      screen.getByText("Не удалось обновить локацию. Попробуйте еще раз."),
+      screen.getByText("Произошла ошибка. Попробуйте ещё раз."),
     ).toBeInTheDocument();
   });
 
   it("блокирует кнопки во время обновления локации", () => {
     mocks.useUpdateLocation.mockReturnValue({
       mutate: mocks.mutate,
+      reset: mocks.reset,
       isPending: true,
       isError: false,
     });
@@ -196,6 +205,7 @@ describe("UpdateLocationForm", () => {
   it("не запускает обновление, если мутация уже выполняется", () => {
     mocks.useUpdateLocation.mockReturnValue({
       mutate: mocks.mutate,
+      reset: mocks.reset,
       isPending: true,
       isError: false,
     });

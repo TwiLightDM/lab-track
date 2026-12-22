@@ -1,4 +1,3 @@
-
 .EquipmentCard
   display: flex
   align-items: stretch
@@ -20,7 +19,9 @@
     box-shadow: 0 7px 16px rgba(56, 14, 65, 0.12)
 
   &__Image
-    flex: 0 0 120px
+    position: relative
+    flex: 0 0 calc(50% - 8px)
+    min-width: 0
     min-height: 155px
     display: flex
     align-items: center
@@ -29,13 +30,18 @@
     border-radius: 8px
     background: $color-secondary
     color: $color-primary
-    font-size: 12px
+    font-size: 13px
     font-weight: 500
+    text-align: center
 
     img
+      position: absolute
+      inset: 0
+      display: block
       width: 100%
       height: 100%
       object-fit: cover
+      object-position: center
 
   &__Content
     display: flex
@@ -48,51 +54,65 @@
   &__Name
     margin: 0 0 8px
     color: $color-primary
-    font-size: 17px
+    font-size: 18px
     font-weight: 800
     line-height: 1.35
     overflow-wrap: anywhere
 
   &__Description
-    display: -webkit-box
-    margin: 0 0 12px
-    overflow: hidden
+    margin: 0 0 14px
     color: rgba(56, 14, 65, 0.75)
-    font-size: 13px
+    font-size: 14px
     font-weight: 500
-    line-height: 1.5
+    line-height: 1.6
+    overflow: hidden
+    overflow-wrap: anywhere
+    white-space: normal
+    display: -webkit-box
     -webkit-box-orient: vertical
-    -webkit-line-clamp: 2
+    -webkit-line-clamp: 3
 
   &__Details
     display: flex
     flex-direction: column
-    gap: 8px
+    gap: 10px
     margin-top: auto
 
     p
       display: flex
       flex-direction: column
-      gap: 3px
+      gap: 4px
       margin: 0
       color: $color-primary
-      font-size: 12px
+      font-size: 14px
       font-weight: 600
+      line-height: 1.4
       overflow-wrap: anywhere
 
     span
-      color: rgba(56, 14, 65, 0.6)
-      font-size: 11px
+      color: rgba(56, 14, 65, 0.65)
+      font-size: 13px
       font-weight: 500
 
   &__State
-    align-self: flex-start
-    margin-top: 12px
-    padding: 5px 11px
+    display: flex
+    flex-direction: column
+    align-items: flex-start
+    gap: 4px
+
+    > span:first-child
+      color: rgba(56, 14, 65, 0.65)
+      font-size: 13px
+      font-weight: 500
+
+  &__StateBadge
+    display: inline-flex
+    align-items: center
+    padding: 6px 12px
     border-radius: 20px
     background: $color-secondary
     color: $color-primary
-    font-size: 11px
+    font-size: 13px
     font-weight: 700
 
     &--in_use
@@ -127,11 +147,27 @@
     padding: 10px
 
     &__Image
-      flex-basis: 95px
+      flex-basis: calc(50% - 6px)
       min-height: 135px
 
     &__Name
-      font-size: 15px
+      font-size: 16px
 
     &__Description
+      font-size: 13px
+
+    &__Details
+      gap: 9px
+
+      p
+        font-size: 13px
+
+      span
+        font-size: 12px
+
+    &__State
+      > span:first-child
+        font-size: 12px
+
+    &__StateBadge
       font-size: 12px
