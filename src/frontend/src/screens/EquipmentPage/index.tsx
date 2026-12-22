@@ -7,6 +7,8 @@ import { useGetLocations } from "@/entities/location/hook/useGetLocations";
 
 import { EquipmentFilters } from "./ui/EquipmentFilters/EquipmentFilters";
 
+import { Pagination } from "@/shared/ui/Pagination";
+
 import "./EquipmentPage.sass";
 
 const PAGE_LIMIT = 18;
@@ -27,6 +29,8 @@ export const EquipmentPage = () => {
     isLoading: isLocationsLoading,
     isError: isLocationsError,
   } = useGetLocations();
+
+  const total = data?.data.total ?? 0;
 
   const handleApplyFilters = () => {
     const applied: IGetEquipmentsParams = {};
@@ -58,14 +62,8 @@ export const EquipmentPage = () => {
   };
 
   const handlePageChange = (page: number) => {
-    if (page < 1 || page === currentPage) {
-      return;
-    }
-
     setCurrentPage(page);
   };
-
-  const hasNextPage = (data?.data.length ?? 0) === PAGE_LIMIT;
 
   return (
     <main className="EquipmentPage">
@@ -91,31 +89,15 @@ export const EquipmentPage = () => {
             <p>Не удалось загрузить оборудование.</p>
           ) : (
             <>
-              <EquipmentList equipments={data?.data ?? []} />
+              <EquipmentList equipments={data?.data.items ?? []} />
 
-              <div className="EquipmentPage__Pagination">
-                <button
-                  type="button"
-                  className="EquipmentPage__Page"
-                  onClick={() => handlePageChange(currentPage - 1)}
-                  disabled={currentPage === 1 || isFetching}
-                >
-                  Назад
-                </button>
-
-                <span className="EquipmentPage__CurrentPage">
-                  {currentPage}
-                </span>
-
-                <button
-                  type="button"
-                  className="EquipmentPage__Page"
-                  onClick={() => handlePageChange(currentPage + 1)}
-                  disabled={!hasNextPage || isFetching}
-                >
-                  Вперёд
-                </button>
-              </div>
+              <Pagination
+                currentPage={currentPage}
+                total={total}
+                limit={PAGE_LIMIT}
+                onPageChange={handlePageChange}
+                isLoading={isFetching}
+              />
             </>
           )}
         </section>

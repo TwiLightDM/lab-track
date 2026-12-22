@@ -13,6 +13,11 @@ export interface IEquipmentResponse {
   state: EquipmentState;
 }
 
+export interface IEquipmentsResponse {
+  items: IEquipmentResponse[];
+  total: number;
+}
+
 export interface ICreateEquipmentData {
   category_id: number;
   description: string;
@@ -23,18 +28,6 @@ export interface ICreateEquipmentData {
 }
 
 export type IUpdateEquipmentData = Partial<ICreateEquipmentData>;
-
-export interface IEquipmentResponse {
-  id: number;
-  category_id: number;
-  description: string;
-  image_url: string;
-  inventory_number: string;
-  location_id: number;
-  name: string;
-  serial_number: string;
-  state: EquipmentState;
-}
 
 export interface IGetEquipmentsParams {
   name?: string;

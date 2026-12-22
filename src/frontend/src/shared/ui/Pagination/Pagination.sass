@@ -1,0 +1,97 @@
+.Pagination
+  display: flex
+  justify-content: space-between
+  align-items: center
+  flex-wrap: wrap
+  gap: 16px
+  margin-top: 24px
+  padding: 18px 20px
+  border: 1px solid rgba(56, 14, 65, 0.1)
+  border-radius: 12px
+  background: $color-background
+
+  &__Info
+    color: rgba(56, 14, 65, 0.6)
+    font-size: 13px
+
+    span
+      color: $color-primary
+      font-weight: 700
+
+  &__Navigation
+    display: flex
+    align-items: center
+    gap: 6px
+
+  &__Page
+    display: flex
+    justify-content: center
+    align-items: center
+    min-width: 36px
+    height: 36px
+    padding: 0 10px
+    border: 1px solid transparent
+    border-radius: 8px
+    background: transparent
+    color: $color-primary
+    font-family: inherit
+    font-size: 14px
+    font-weight: 600
+    cursor: pointer
+    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease
+
+    &:hover:not(:disabled)
+      border-color: rgba(56, 14, 65, 0.15)
+      background: $color-secondary
+
+    &:disabled
+      opacity: 0.4
+      cursor: default
+
+    &--Active
+      border-color: $color-primary
+      background: $color-primary
+      color: #fff
+
+      &:hover:not(:disabled)
+        border-color: $color-primary
+        background: $color-primary
+        color: #fff
+
+    &--Arrow
+      border-color: rgba(56, 14, 65, 0.15)
+      font-size: 22px
+      font-weight: 400
+
+  &__Dots
+    display: flex
+    justify-content: center
+    align-items: center
+    min-width: 20px
+    color: rgba(56, 14, 65, 0.5)
+    font-size: 14px
+
+@media (max-width: 650px)
+  .Pagination
+    justify-content: center
+    gap: 12px
+    padding: 14px 10px
+
+    &__Info
+      width: 100%
+      text-align: center
+
+    &__Navigation
+      gap: 3px
+
+    &__Page
+      min-width: 32px
+      height: 32px
+      padding: 0 7px
+      font-size: 13px
+
+      &--Arrow
+        font-size: 20px
+
+    &__Dots
+      min-width: 16px

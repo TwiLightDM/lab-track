@@ -50,45 +50,6 @@
     flex: 1
     min-width: 0
 
-  &__Pagination
-    display: flex
-    justify-content: center
-    align-items: center
-    gap: 16px
-    margin-top: 24px
-
-  &__Page
-    display: flex
-    justify-content: center
-    align-items: center
-    min-width: 38px
-    height: 38px
-    padding: 0 14px
-    border: 1px solid rgba(56, 14, 65, 0.25)
-    border-radius: 8px
-    background: $color-background
-    color: $color-primary
-    font-family: inherit
-    font-size: 14px
-    font-weight: 500
-    cursor: pointer
-    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease
-
-    &:hover:not(:disabled)
-      border-color: $color-primary
-      background: $color-secondary
-
-    &:disabled
-      border-color: $color-primary
-      background: $color-primary
-      color: #fff
-      cursor: default
-
-  &__CurrentPage
-    color: $color-primary
-    font-size: 16px
-    font-weight: 700
-
 @media (max-width: 900px)
   .EquipmentPage
     &__Content
@@ -104,13 +65,3 @@
   .EquipmentPage
     &__Title
       font-size: 23px
-
-    &__Pagination
-      gap: 10px
-      margin-top: 20px
-
-    &__Page
-      min-width: 34px
-      height: 34px
-      padding: 0 10px
-      font-size: 13px

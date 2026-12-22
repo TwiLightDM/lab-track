@@ -1,5 +1,6 @@
 import { $api } from "../../../shared/api/axios";
 import type {
+  IEquipmentsResponse,
   IEquipmentResponse,
   ICreateEquipmentData,
   IUpdateEquipmentData,
@@ -10,7 +11,7 @@ const EQUIPMENT_URL = "/equipments";
 
 export const equipmentApi = {
   getEquipments: (params?: IGetEquipmentsParams) => {
-    return $api.get<IEquipmentResponse[]>(EQUIPMENT_URL, {
+    return $api.get<IEquipmentsResponse>(EQUIPMENT_URL, {
       params,
     });
   },
